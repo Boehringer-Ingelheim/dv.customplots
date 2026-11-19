@@ -25,10 +25,10 @@ validate_df_rows <- function(dataset_list) {
 #'
 #' @returns A list that maps dataset names to character vectors of UI IDs with no remaining choices
 collect_empty_choice_elements <- function(rule_based_elements, dataset_list) {
-   print("Func collect_empty_choice_elements() called.")
+   #print("Func collect_empty_choice_elements() called.")
    result <- list()
 
-   for(elem in rule_based_elements) {
+   for (elem in rule_based_elements) {
       rule <- elem$rules[[1]]
       rule_type <- rule$type
       ui_id <- elem$ui_id
@@ -66,7 +66,7 @@ collect_empty_choice_elements <- function(rule_based_elements, dataset_list) {
 build_empty_choice_messages <- function(empty_choices) {
    vapply(names(empty_choices),
       function(dataset) {
-         paste0("Filters in the dataset ", dataset," or the selected study cause the following elements to lose all choices: ",
+         paste0("Filters in the dataset ", dataset, " or the selected study cause the following elements to lose all choices: ",
             paste(empty_choices[[dataset]], collapse = ", ")
          )
       }, character(1)

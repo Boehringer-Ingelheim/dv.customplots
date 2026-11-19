@@ -8,7 +8,7 @@ For the plot layers and also for faceting}
 get_plot_capabilities(ggplot_obj)
 }
 \arguments{
-\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot2::ggplot} A ggplot2 plot to inspect.}
+\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot} A ggplot2 plot to inspect.}
 }
 \value{
 A list with "layer_capabilities" (list by geom type) and "faceting_capabilities".

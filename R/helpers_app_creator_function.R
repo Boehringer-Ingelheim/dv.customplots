@@ -13,7 +13,7 @@ prepare_args <- function(fun, args_datasets, reactive_input = NULL, static_input
    reason <- ""
    if (is.null(reactive_input)) reason <- "to create the default Plot."
    else reason <- "to create the dynamic plot."
-   print(paste0("Func prepare_args() called ", reason))
+   #print(paste0("Func prepare_args() called ", reason))
 
    args_list <- list() # the list that will be returned and used in do.call()
    args_list <- c(args_list, args_datasets) # because args_datasets should be already a named list.
@@ -24,8 +24,9 @@ prepare_args <- function(fun, args_datasets, reactive_input = NULL, static_input
 
       if (!is.null(reactive_input)) {
          values <- lapply(ids, function(id) reactive_input[[id]]())
+      } else {
+        values <- lapply(ids, function(id) static_input[[id]]$default_value)
       }
-      else values <- lapply(ids, function(id) static_input[[id]]$default_value)
 
       input_args <- setNames(values, ids)
       args_list <- c(args_list, input_args)

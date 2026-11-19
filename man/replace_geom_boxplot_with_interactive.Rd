@@ -14,9 +14,9 @@ replace_geom_boxplot_with_interactive(
 )
 }
 \arguments{
-\item{ggplot_layer}{\link[ggplot2:Layer-class]{ggplot2::Layer} The ggplot2 Layer to convert.}
+\item{ggplot_layer}{\link[ggplot2:Layer]{Layer} The ggplot2 Layer to convert.}
 
-\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot2::ggplot} The plot object containing that layer.}
+\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot} The plot object containing that layer.}
 
 \item{subjid_var}{\verb{[character(1) | NULL]} Not used in this function.}
 

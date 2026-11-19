@@ -7,7 +7,7 @@
 substitute_with_interactive_layers(ggplot_obj, subjid_var)
 }
 \arguments{
-\item{ggplot_obj}{\link[ggplot2:ggplot2-package]{ggplot2::ggplot2} A ggplot2 plot.}
+\item{ggplot_obj}{\link[ggplot2:ggplot2]{ggplot2} A ggplot2 plot.}
 
 \item{subjid_var}{\verb{[character(1) | NULL]} Optional subject identifier variable name used for aggregation. Only used in the replace_geom_boxplot_with_interactive function.}
 }

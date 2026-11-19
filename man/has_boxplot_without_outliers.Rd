@@ -9,7 +9,7 @@ An informative notification will pop up if this is the case.}
 has_boxplot_without_outliers(ggplot_obj)
 }
 \arguments{
-\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot2::ggplot} A ggplot2 plot object.}
+\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot} A ggplot2 plot object.}
 }
 \value{
 TRUE if at least one GeomBoxplot has outliers = FALSE.

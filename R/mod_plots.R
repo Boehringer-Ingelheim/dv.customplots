@@ -184,7 +184,7 @@ plots_server <- function(module_id,
 
 
       v_dataset_list <- shiny::reactive({
-         print("v_dataset_list running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("v_dataset_list running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
 
          dataset_list <- dataset_list()
          validate_df_rows(dataset_list = dataset_list) # checking (nrow(df) != 0) for all datasets
@@ -213,7 +213,7 @@ plots_server <- function(module_id,
       # Observer for creating the App Creator UI Section
       initial_loading_rv <- shiny::reactiveValues()
       shiny::observe({
-         print("OBS UI RENDERING -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("OBS UI RENDERING -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          datasets <- v_dataset_list()
          restoring <- r_values$update_list$restoring
 
@@ -253,7 +253,9 @@ plots_server <- function(module_id,
          # Rendering UI Elements:
          lapply(ui_infos$ui_elements, function(elem) {
             id <- paste0("div_", elem$id) # because each App Creator UI Element is in a div
-            output[[id]] <- shiny::renderUI({elem$element})
+            output[[id]] <- shiny::renderUI({
+              elem$element
+              })
             shiny::outputOptions(output, id, suspendWhenHidden = FALSE) # to create the plot directly when the module is loaded, because else the dropdown button would have to be opened manually first
          })
          # shinyjs::hide("girafe_plot")
@@ -328,7 +330,7 @@ plots_server <- function(module_id,
 
       # Rules checking for the inital state using the set default values by the app creator
       inputs_ready <- reactive({
-         print("inputs_ready r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("inputs_ready r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          all_ui_ids <- names(ui_infos$app_creator_ui)
          ui_rendered <- all(all_ui_ids %in% names(input)) # waiting for all app creator UI Elements to be created
          ready <- !is.null(v_dataset_list()) && ui_rendered
@@ -343,13 +345,13 @@ plots_server <- function(module_id,
       invalidation_list <- shiny::reactiveValues()
       # observer for creating reactives and observers for the App Creator UI Elements.
       shiny::observe({
-         print("OBS Initial State -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("OBS Initial State -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          req(inputs_ready())
 
          # Creating reactives for all datasets.
          lapply(dataset_names, function(id) {
             ui_reactives[[id]] <- shiny::reactive({
-               print(paste0("dataset reactive of ", id, " running -r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r"))
+               #print(paste0("dataset reactive of ", id, " running -r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r"))
                req(v_dataset_list()[[id]])
                return(v_dataset_list()[[id]])
             })
@@ -363,7 +365,7 @@ plots_server <- function(module_id,
             invalidation_list[[id]] <- FALSE
 
             ui_reactives[[id]] <- shiny::reactive({
-               print(paste0("rule ui_reactive of ", id, " running -r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r"))
+               #print(paste0("rule ui_reactive of ", id, " running -r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r"))
 
                value <- input[[id]]
                element <- ui_infos$app_creator_ui[[id]]
@@ -383,11 +385,11 @@ plots_server <- function(module_id,
                lapply(sources, function(source_id) {
                   req(ui_reactives[[source_id]]())
                })
-               print(paste0("OBS for ", id, " running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o"))
+               #print(paste0("OBS for ", id, " running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o"))
                element <- ui_infos$app_creator_ui[[id]]
                default_val <- NULL # default_val will be NULL for "normal" Propagations (not intial module start or bookmarking)
-               if(shiny::isolate(r_values$update_list$restoring)) default_val <- shiny::isolate(r_values$update_list$updates[[id]])
-               else if(shiny::isolate(initial_loading_rv[[id]])) {
+               if (shiny::isolate(r_values$update_list$restoring)) default_val <- shiny::isolate(r_values$update_list$updates[[id]])
+               else if (shiny::isolate(initial_loading_rv[[id]])) {
                   default_val <- element$default_value
                   initial_loading_rv[[id]] <- FALSE
                }
@@ -408,7 +410,7 @@ plots_server <- function(module_id,
          lapply(no_rule_ui_ids, function(id) {
             element <- ui_infos$app_creator_ui[[id]]
             ui_reactives[[id]] <- shiny::reactive({
-               print(paste0("non rule ui_reactive of ", id, " running -r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r"))
+               #print(paste0("non rule ui_reactive of ", id, " running -r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r"))
                value <- input[[id]]
                val_is_null <- is.null(value)
                if (val_is_null) { # safeguard if App User manually deselects all selections in a multiple selection input
@@ -428,7 +430,7 @@ plots_server <- function(module_id,
          req(length(shiny::reactiveValuesToList(ui_reactives)) > 0) # is important so that the first execution of this reactive stops, because the Initial State OBS hasn't executed yet
          req(v_dataset_list()) # declaring dependency on dataset list to make this reactive react on global filter changes but also to maintain the reactive chain from start (v_dataset_list) to end (renderGirafe) to enable to shiny::validate() in the UI
 
-         print("plt_by_app_creator running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("plt_by_app_creator running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          res <- list(plot = NULL, class = NULL)
 
          # declaring dependencies on the App Creator UI Elements:
@@ -444,11 +446,13 @@ plots_server <- function(module_id,
                               reactive_input = ui_reactives)
 
          # using tryCatch so that erros in the App Creator defined plot function don't lead to a crash of the module
-         plot <- tryCatch(expr = {do.call(what = plot_function, args = args)},
-                          error = function(e) {
-                             err <- e$message
-                             return(paste("Can't produce plot with the current settings because of the following error: \n", err))
-                           })
+         plot <- tryCatch(expr = {
+           do.call(what = plot_function, args = args)
+           },
+           error = function(e) {
+             err <- e$message
+             return(paste("Can't produce plot with the current settings because of the following error: \n", err))
+             })
 
 
          # App Creators may also return characters inside the plot function to give more informative feedback for invalid configurations or data states
@@ -497,7 +501,7 @@ plots_server <- function(module_id,
             # if a geom_boxplot layer has outliers = FALSE, the outliers are hidden. But they are still in the layer data used for the drilldown table
             no_outliers <- has_boxplot_without_outliers(ggplot_obj = plt$plot)
             if (no_outliers) {
-               print(paste("No outliers: ", no_outliers))
+               #print(paste("No outliers: ", no_outliers))
                shiny::showNotification("Datatable might display additional rows, because Outliers are hidden.", type = "warning", duration = 20)
             }
          }
@@ -509,7 +513,7 @@ plots_server <- function(module_id,
       plt_capabilities <- shiny::reactive({
          req(plt_by_app_creator()$class == "ggplot")
          req(plt_by_app_creator())
-         print("plt_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("plt_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          plt <- plt_by_app_creator()$plot
          plot_capabilities <- get_plot_capabilities(ggplot_obj = plt)
          plot_capabilities <- plot_capabilities$layer_capabilities
@@ -520,7 +524,7 @@ plots_server <- function(module_id,
       # analysing faceting capabilities
       faceting_capabilities <- shiny::reactive({
          req(plt_by_app_creator())
-         print("faceting_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("faceting_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          plt <- plt_by_app_creator()$plot
          plot_capabilities <- get_plot_capabilities(ggplot_obj = plt) # get_plot_capabilities, because it is called also in plt_capabilities.
          faceting <- plot_capabilities$faceting
@@ -530,7 +534,7 @@ plots_server <- function(module_id,
       # getting the used coord in the ggplot2 plot. Important for grid and axis settings. And also to know if the plot is a pie chart.
       coord_capabilities <- shiny::reactive({
          req(plt_by_app_creator())
-         print("coord_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("coord_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          plt <- plt_by_app_creator()$plot
          coord_theta <- !is.null(plt$coordinates$theta)
          return(coord_theta)
@@ -543,19 +547,24 @@ plots_server <- function(module_id,
       shiny::observe({
          req(plt_capabilities())
          req(faceting_capabilities())
-         print("OBS Trigger Cosmetic Rendering: -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("OBS Trigger Cosmetic Rendering: -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          plot_capabilities <- plt_capabilities()
          old_capabilities <- shiny::isolate(capabilities_compare_rendering())
 
          # only render new, if the capabilities have changed (not taking values into account)
          layer_capabilities_changed <- TRUE
-         if(is.null(old_capabilities)) layer_capabilities_changed <- TRUE
-         else {
+
+         if (is.null(old_capabilities)) {
+           layer_capabilities_changed <- TRUE
+         } else {
             old_capabs_clean <- remove_value_field(old_capabilities)
             current_capabs_clean <- remove_value_field(plot_capabilities)
 
-            if (identical(old_capabs_clean, current_capabs_clean)) layer_capabilities_changed <- FALSE
-            else layer_capabilities_changed <- TRUE
+            if (identical(old_capabs_clean, current_capabs_clean)) {
+              layer_capabilities_changed <- FALSE
+            } else {
+              layer_capabilities_changed <- TRUE
+            }
          }
 
 
@@ -567,12 +576,12 @@ plots_server <- function(module_id,
             faceting_capabilities_changed <- FALSE
          }
 
-         if(layer_capabilities_changed) {
+         if (layer_capabilities_changed) {
             capabilities_compare_rendering(plot_capabilities)
             render_ui_trigger <- render_ui_trigger(render_ui_trigger() + 1L)
          }
 
-         if(faceting_capabilities_changed) {
+         if (faceting_capabilities_changed) {
             faceting_compare_rendering(faceting_capabilities)
             render_faceting_trigger <- render_faceting_trigger(render_faceting_trigger() + 1L)
          }
@@ -581,7 +590,7 @@ plots_server <- function(module_id,
 
       render_faceting_trigger <- shiny::reactiveVal(0L)
       output[["conditional_faceting_ui"]] <- shiny::renderUI({
-         print("FACETING CAPABILITIES Cosmetic Rendering: -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("FACETING CAPABILITIES Cosmetic Rendering: -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          req(shiny::isolate(faceting_capabilities()))
 
          faceting_capabilities <- shiny::isolate(faceting_capabilities())
@@ -614,7 +623,7 @@ plots_server <- function(module_id,
       # used ncol / nrow. Using debounce since this value may change repeatedly in a short time and faceting may be computationally expensive
       faceting_dimension_n <- shiny::debounce(
          shiny::reactive({
-            print("faceting_dimension_n running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+            #print("faceting_dimension_n running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
             val <- input[["faceting_dimension_n"]]
             return(val)
          }),
@@ -625,7 +634,7 @@ plots_server <- function(module_id,
 
 
       facet_title_position <- shiny::reactive({
-         print("facet_title_position running r-r-r-r-r-r-r--rr-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r--r-r-r-r")
+         #print("facet_title_position running r-r-r-r-r-r-r--rr-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r--r-r-r-r")
          val <- input[["strip_position"]]
          req(!is.null(val))
          return(val)
@@ -634,7 +643,7 @@ plots_server <- function(module_id,
 
       old_facet_labelling <- shiny::reactiveVal(NULL)
       facet_title_labelling <- shiny::reactive({
-         print("facet_title_labelling running r-r-r-r-r-r-r--rr-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r--r-r-r-r")
+         #print("facet_title_labelling running r-r-r-r-r-r-r--rr-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r--r-r-r-r")
          val <- input[["faceting_labeling"]]
 
          faceting_capabilities <- faceting_capabilities()
@@ -662,7 +671,7 @@ plots_server <- function(module_id,
       capabs_of_current_plot <- shiny::reactiveVal(NULL) # this reactive contains the plot capabilities with the values of the last used plot. It is updated in plt_by_module
       render_ui_trigger <- shiny::reactiveVal(0L)
       output[["conditional_cosmetic_ui"]] <- shiny::renderUI({
-         print("PLOT CAPABILITIES Cosmetic Rendering: -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("PLOT CAPABILITIES Cosmetic Rendering: -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          req(shiny::isolate(plt_capabilities()))
 
          plot_capabilities <- shiny::isolate(plt_capabilities())
@@ -683,7 +692,7 @@ plots_server <- function(module_id,
 
          ui_render_elements <- list()
          dividing_line <- shiny::tags$hr()
-         for(layer in cosmetic_ui_elements) {
+         for (layer in cosmetic_ui_elements) {
             section_header <- create_section_header(layer = layer, cosmetic_ui_elements = cosmetic_ui_elements)
             section_header_element <- shiny::tags$h5(section_header)
             geom_ui_elements <- layer$geom_ui
@@ -703,7 +712,7 @@ plots_server <- function(module_id,
       layer_values_comparison <- shiny::reactiveValues()
       plot_compare <- shiny::reactiveVal(NULL)
       ggplot_layers <- shiny::reactive({
-         print("ggplot_layers reactive running r-r-r-r--rr-r-r-r-r-r-rr-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("ggplot_layers reactive running r-r-r-r--rr-r-r-r-r-r-rr-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          req(plt_capabilities())
 
          new_plot_capabilities <- plt_capabilities()
@@ -711,7 +720,7 @@ plots_server <- function(module_id,
 
          # Did the UI render new?
          new_render <- FALSE
-         if(is.null(old_plot_capabilities)) {
+         if (is.null(old_plot_capabilities)) {
             new_render <- TRUE
          } else {
             old_capabs_clean <- remove_value_field(old_plot_capabilities)
@@ -757,8 +766,8 @@ plots_server <- function(module_id,
          new_plot <- shiny::isolate(plt_by_app_creator()$plot)
          old_plot <- shiny::isolate(plot_compare())
          plot_changed <- TRUE
-         if(is.null(old_plot)) plot_changed <- TRUE
-         else if(identical(new_plot, old_plot)) plot_changed <- FALSE
+         if (is.null(old_plot)) plot_changed <- TRUE
+         else if (identical(new_plot, old_plot)) plot_changed <- FALSE
          else plot_changed <- TRUE
 
          plt <- new_plot
@@ -779,8 +788,8 @@ plots_server <- function(module_id,
                vapply(ids_filtered, function(id) {
                   changed <- FALSE
                   new_val <- input[[id]]
-                  if(is.null(shiny::isolate(layer_values_comparison[[id]]))) changed <- TRUE
-                  else if(!identical(shiny::isolate(layer_values_comparison[[id]]), new_val)) changed <- TRUE
+                  if (is.null(shiny::isolate(layer_values_comparison[[id]]))) changed <- TRUE
+                  else if (!identical(shiny::isolate(layer_values_comparison[[id]]), new_val)) changed <- TRUE
                   layer_values_comparison[[id]] <- new_val
                   changed
                }, logical(1))
@@ -813,7 +822,7 @@ plots_server <- function(module_id,
 
          all_plot_layers <- plt$layers
          # exchaning the old layers with the new layers for the layers that have changed through a cosmetic setting
-         for(layer in new_layers) {
+         for (layer in new_layers) {
             layer_element <- layer$layer
             position <- layer$position
             all_plot_layers[[position]] <- layer_element
@@ -827,14 +836,14 @@ plots_server <- function(module_id,
 
       # reactive for checkbox to add dataset labels to axis titles if the titles correspond to a dataset column
       add_labs_descriptions <- shiny::reactive({
-         print("add_labls_descriptions running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("add_labls_descriptions running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          val <- input[["add_labs_descriptions"]]
       })
 
 
       # reactive for rotating the x axis labels
       rotation_angle <- shiny::reactive({
-         print("rotation_angle running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("rotation_angle running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          angle <- input[["rotation_angle"]]
          return(angle)
       }, label = "rotation_angle")
@@ -842,7 +851,7 @@ plots_server <- function(module_id,
 
       # reactive for flipping plot axes
       flip_axis <- shiny::reactive({
-         print("flip_axis running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("flip_axis running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          res <- input[["flip_axis"]]
          return(res)
       })
@@ -851,7 +860,7 @@ plots_server <- function(module_id,
       # debounced reactive for setting the text size in the plot
       text_size <- shiny::debounce(
          shiny::reactive({
-            print("text_size running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+            #print("text_size running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
             size <- input[["text_size"]]
             if (is.na(size)) size <- 1
             return(size)
@@ -862,23 +871,23 @@ plots_server <- function(module_id,
 
       # reactive for legend
       legend <- shiny::reactive({
-         print("legend running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("legend running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          legend_status <- legend_status()
          legend_position <- legend_position()
-         lgd <- if(!legend_status) "none" else legend_position
+         lgd <- if (!legend_status) "none" else legend_position
          lgd
       })
 
       # reactive for legend position
       legend_position <- shiny::reactive({
-         print("legend_position running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("legend_position running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          lp <- input[["legend_position"]]
          lp
       })
 
       # reactive for showing/hiding the legend
       legend_status <- shiny::reactive({
-         print("legend_status running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("legend_status running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          status <- input[["legend_status"]]
          status
       })
@@ -887,7 +896,7 @@ plots_server <- function(module_id,
       # reactive for linewidth of grids in the plot
       grid_linewidth <- shiny::debounce(
          shiny::reactive({
-            print("grid linewidth r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+            #print("grid linewidth r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
             val <- input[["grid_linewidth"]]
             val
          }),
@@ -897,7 +906,7 @@ plots_server <- function(module_id,
 
       # reactive for the ggplot2 theme
       whole_theme <- shiny::reactive({
-         print("whole team running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("whole team running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
 
          res_list <- list()
          rotation_angle <- rotation_angle()
@@ -906,25 +915,25 @@ plots_server <- function(module_id,
          font <- "Arial"
          grid_alpha <- grid_linewidth()
          if (!is.na(grid_alpha) && grid_alpha > 0) {
-            grid_element_line <- element_line(linewidth = grid_alpha)
+            grid_element_line <- ggplot2::element_line(linewidth = grid_alpha)
          } else {
-            grid_element_line <- element_blank()
+            grid_element_line <- ggplot2::element_blank()
          }
 
         plt_capabs <- shiny::isolate(plt_capabilities())
         if (any(names(plt_capabs) == "geom_col")) {
-            grid_element_line <- element_blank()
+            grid_element_line <- ggplot2::element_blank()
          }
 
         # text size influences axis labels, plot title, faceting titles, legend text
          theme_obj <- ggplot2::theme(
-            axis.text = element_text(size = text_size,  family = font),
-            title = element_text(size = text_size * 1.5, face = "bold", family = font),
-            strip.text = element_text(size = text_size, family = font),
+            axis.text = ggplot2::element_text(size = text_size,  family = font),
+            title = ggplot2::element_text(size = text_size * 1.5, face = "bold", family = font),
+            strip.text = ggplot2::element_text(size = text_size, family = font),
             legend.position = legend_pos,
             legend.text = ggplot2::element_text(size = text_size + 1,  family = font),
             legend.title = ggplot2::element_text(size = (text_size + 1) * 1.5,  family = font),
-            legend.key.size = ggplot2::unit(text_size/20, "cm"),
+            legend.key.size = ggplot2::unit(text_size / 20, "cm"),
             panel.grid.major = grid_element_line,
             panel.grid.minor = grid_element_line
          )
@@ -941,7 +950,7 @@ plots_server <- function(module_id,
                )
          }
 
-         if (rotation_angle > 0) theme_obj <- theme_obj + ggplot2::theme(axis.text.x = element_text(angle = rotation_angle, vjust = 1, hjust = 1)) # because of weird placement behaviour if it's applied with rotation_angle == 0
+         if (rotation_angle > 0) theme_obj <- theme_obj + ggplot2::theme(axis.text.x = ggplot2::element_text(angle = rotation_angle, vjust = 1, hjust = 1)) # because of weird placement behaviour if it's applied with rotation_angle == 0
 
          theme_obj
       }, label = "whole_theme") |> shiny::bindEvent(rotation_angle(), text_size(), legend(), grid_linewidth())
@@ -950,7 +959,7 @@ plots_server <- function(module_id,
 
       # reactive for applying cosmetic settings to the plot object
       plt_by_module <- shiny::reactive({
-         print("plt_by_module running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("plt_by_module running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          plt <- plt_by_app_creator()$plot
 
          plot_capabilities <- shiny::isolate(plt_capabilities())
@@ -958,7 +967,7 @@ plots_server <- function(module_id,
          flip <- flip_axis()
          theme <- whole_theme()
 
-         if(!is.null(plot_capabilities) && length(plot_capabilities) > 0) {
+         if (!is.null(plot_capabilities) && length(plot_capabilities) > 0) {
             plt$layers <- ggplot_layers() # exchanging the plot layers with the new layers
          }
 
@@ -1016,7 +1025,7 @@ plots_server <- function(module_id,
 
       # getting the scale capabilities
       scale_capabilities <- shiny::reactive({
-         print("scale_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("scale_capabilities running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          req(plt_by_module())
 
          plt <- plt_by_module()
@@ -1038,7 +1047,7 @@ plots_server <- function(module_id,
                                     y_scale = list(cont = FALSE, range = NULL),
                                     x_scale = list(cont = FALSE, range = NULL))
 
-         if(shiny::isolate(coord_capabilities())) scale_capabilities$allow <- FALSE # if coord_polar is used, no scale changes in the UI should be possible
+         if (shiny::isolate(coord_capabilities())) scale_capabilities$allow <- FALSE # if coord_polar is used, no scale changes in the UI should be possible
 
          # checking if the x and y axis are continuous scales
          if (scale_capabilities$allow) {
@@ -1078,14 +1087,14 @@ plots_server <- function(module_id,
       last_used_tick_amounts <- shiny::reactiveValues(x = NULL, y = NULL)
       shiny::observe({
          req(scale_capabilities())
-         print("OBS Scale Update running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("OBS Scale Update running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
 
          scale_capabilities <- scale_capabilities()
          old_scale_capabs <- shiny::isolate(scale_capabs_comp_obs())
 
          scales_capabs_changed <- FALSE
-         if(is.null(old_scale_capabs)) scales_capabs_changed <- TRUE
-         else if(identical(scale_capabilities, old_scale_capabs)) scales_capabs_changed <- FALSE
+         if (is.null(old_scale_capabs)) scales_capabs_changed <- TRUE
+         else if (identical(scale_capabilities, old_scale_capabs)) scales_capabs_changed <- FALSE
          else scales_capabs_changed <- TRUE
 
          req(scales_capabs_changed) # only update the elements if the scales have changed
@@ -1109,9 +1118,9 @@ plots_server <- function(module_id,
                if (last_value_y %% ui_min == 0 && (last_value_y >= ui_min && last_value_y <= ui_max)) ui_val <- last_value_y
             }
 
-            if(shiny::isolate(r_values$scale_y$restoring)) {
+            if (shiny::isolate(r_values$scale_y$restoring)) {
                bm_val <- shiny::isolate(r_values$scale_y$val)
-               if(!is.null(bm_val) && bm_val > 0) ui_val <- bm_val
+               if (!is.null(bm_val) && bm_val > 0) ui_val <- bm_val
                shiny::isolate(r_values$scale_y$restoring <- FALSE)
             }
             shiny::updateNumericInput(session = session, inputId = "y_tick_interval", step = ui_min, min = ui_min, max = ui_max, value = ui_val)
@@ -1137,9 +1146,9 @@ plots_server <- function(module_id,
                }
             }
 
-            if(shiny::isolate(r_values$scale_x$restoring)) {
+            if (shiny::isolate(r_values$scale_x$restoring)) {
                bm_val <- shiny::isolate(r_values$scale_x$val)
-               if(!is.null(bm_val) && bm_val > 0) ui_val <- bm_val
+               if (!is.null(bm_val) && bm_val > 0) ui_val <- bm_val
                shiny::isolate(r_values$scale_x$restoring <- FALSE)
             }
             shiny::updateNumericInput(session = session, inputId = "x_tick_interval", step = ui_min, min = ui_min, max = ui_max, value = ui_val)
@@ -1155,7 +1164,7 @@ plots_server <- function(module_id,
       # applying the tick interval settings to the plot object
       scale_capabs_comp_r <- shiny::reactiveVal(NULL)
       plt_with_scales <- shiny::reactive({
-         print("plt_with_scales running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("plt_with_scales running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          req(plt_by_module())
          req(scale_capabilities())
 
@@ -1165,8 +1174,8 @@ plots_server <- function(module_id,
 
          old_scale_capabs <- shiny::isolate(scale_capabs_comp_r())
          scales_capabs_changed <- FALSE
-         if(is.null(old_scale_capabs)) scales_capabs_changed <- TRUE
-         else if(identical(scale_capabilities, old_scale_capabs)) scales_capabs_changed <- FALSE
+         if (is.null(old_scale_capabs)) scales_capabs_changed <- TRUE
+         else if (identical(scale_capabilities, old_scale_capabs)) scales_capabs_changed <- FALSE
          else scales_capabs_changed <- TRUE
 
          if (scale_capabilities$y_scale$cont && scale_capabilities$allow) {
@@ -1216,7 +1225,7 @@ plots_server <- function(module_id,
       # ------------------------------------------------------- Interactivity (ggiraph) logic ---------------------------------------
       # reactive for checkbox to enable / disable interactivity
       drilldown_and_tt_active <- shiny::reactive({
-         print("drilldown_and_tt_active running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("drilldown_and_tt_active running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          active <- input[["enable_drilldown_tt"]]
          return(active)
       })
@@ -1224,7 +1233,7 @@ plots_server <- function(module_id,
 
       # reactive for exchanging ggplot2 layers with ggiraph layers
       plt_interactive_layers <- shiny::reactive({
-         print("plt_interactive_layers running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("plt_interactive_layers running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          ggplot_obj <- plt_with_scales()
 
          if (drilldown_and_tt_active()) {
@@ -1240,7 +1249,7 @@ plots_server <- function(module_id,
 
       # reactive for the selected element in the plot
       selected_element <- shiny::reactive({
-         print("selected_element running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("selected_element running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          sel <- input$girafe_plot_selected
          if (shiny::isolate(r_values$selected_element$restoring)) {
             sel <- shiny::isolate(r_values$selected_element$value)
@@ -1256,7 +1265,7 @@ plots_server <- function(module_id,
          req(drilldown_and_tt_active())
          req(plt_interactive_layers())
          element_selection <- selected_element()
-         print("selection_specs running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("selection_specs running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
 
          selected_layer_pos <- -1
          plt <- plt_interactive_layers()
@@ -1305,7 +1314,7 @@ plots_server <- function(module_id,
       old_ggiraph_selection_level <- shiny::reactiveVal(NULL)
       shiny::observe({
          req(drilldown_and_tt_active())
-         print("OBS for setting ggiraph_selection_level running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("OBS for setting ggiraph_selection_level running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          avail_aggr_vars_dataid <- selection_specs()$available_aggr_vars$for_dataid
          old_ggiraph_sel_lvl <- shiny::isolate(old_ggiraph_selection_level())
 
@@ -1335,7 +1344,7 @@ plots_server <- function(module_id,
          req(drilldown_and_tt_active())
          req(plt_interactive_layers()) # adding dependency on plt_interactive_layers so that ggiraph_selection_level will also be invalidated (the following selected_layer_and_element is dependent on it anyways so it doesnt add unnecessary computations) so that the req in this reactive here is applied when plt_interactive_layers is changed (but not making it dependent on selection_specs because it would invalidate every time a user clicks)
          ggiraph_sel_trigger()
-         print("ggiraph_selection_level running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("ggiraph_selection_level running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          sel <- c("", input[["ggiraph_selection_level"]]) # using "" because "" is always present in the available_aggr_vars for the data id to represent "no selection". Because the UI Input Element returns NULL if no selection is made.
          aggr_vars <- shiny::isolate(selection_specs()$available_aggr_vars$for_dataid)
          sel_pos <- shiny::isolate(selection_specs()$position)
@@ -1369,7 +1378,7 @@ plots_server <- function(module_id,
 
       selected_layer_and_element <- shiny::reactive({
          req(!is.null(ggiraph_selection_level()))
-         print("selected_layer_and_element running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("selected_layer_and_element running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          ggiraph_selection_level <- ggiraph_selection_level()
          plt <- plt_interactive_layers()
          selection_pos <- shiny::isolate(selection_specs()$position)
@@ -1422,7 +1431,7 @@ plots_server <- function(module_id,
 
       selected_data <- shiny::reactive({
          req(shiny::isolate(selected_layer_and_element()))
-         print("selected_data running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("selected_data running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
 
          selected_element <- selected_element()
          selected_layer <- selected_layer_and_element()$layer
@@ -1435,7 +1444,7 @@ plots_server <- function(module_id,
             if (!selected_element %in% sel_layer_data$dataid) return(NULL)
 
             filtered_layer_data <- sel_layer_data |>
-               dplyr::filter(dataid == selected_element) |>
+               dplyr::filter(.data$dataid == selected_element) |>
                dplyr::select(-dplyr::any_of(c("dataid", "tt")))
 
             return(filtered_layer_data)
@@ -1450,7 +1459,7 @@ plots_server <- function(module_id,
 
       output$drilldown_viewer <- DT::renderDataTable({
          req(selected_data())
-         print("renderDataTable running -o-o-o-o-o-o-o--oo-o-o-o-o--oo-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("renderDataTable running -o-o-o-o-o-o-o--oo-o-o-o-o--oo-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          data <- selected_data()
          if (!is.null(on_sbj_click) && subjid_var %in% names(data)) {
             data[[subjid_var]] <- sprintf("<a title=\"Click for subject details\" href=\"\" onclick=\"Shiny.setInputValue('%s', '%s', {priority:'event'}); return false;\">%s</a>",
@@ -1471,7 +1480,7 @@ plots_server <- function(module_id,
 
       # for jumping to papo
       mod_return_value <- list()
-      if(!is.null(on_sbj_click)) {
+      if (!is.null(on_sbj_click)) {
          shiny::observe({
             shiny::req(!is.null(input[["selected_subject_id"]]))
             on_sbj_click()
@@ -1485,7 +1494,7 @@ plots_server <- function(module_id,
       output[["datatable_title"]] <- shiny::renderUI({
          req(selected_data())
 
-         print("renderUI datatable_title running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("renderUI datatable_title running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          sel <- shiny::isolate(selected_element())
          selected_dataset <- selected_data()
          label <- attributes(selected_dataset)$label
@@ -1504,7 +1513,7 @@ plots_server <- function(module_id,
             col_text <-  paste0("with ", paste0("     '", names(data), " = ", data, "'       ", collapse = " and "))
          }
          text <- paste("All observations ", col_text)
-         if(!is.null(label) && length(label) > 0) {
+         if (!is.null(label) && length(label) > 0) {
             text <- paste0(text, " in the dataset  '", label, "'")
          }
 
@@ -1517,7 +1526,7 @@ plots_server <- function(module_id,
 
       # Observer for hiding the other interactivity settings if the interactivity checkbox is disabled
       shiny::observe({
-         print("OBS for enabling interactivity elements -o-o-o-o--o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
+         #print("OBS for enabling interactivity elements -o-o-o-o--o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o")
          if (!drilldown_and_tt_active()) {
             shinyjs::hide("interactivity_options_div")
          } else {
@@ -1538,9 +1547,9 @@ plots_server <- function(module_id,
 
       # reactive for specifying the plot height (cosmetic UI)
       plot_height <- shiny::reactive({
-         print("plot_height running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("plot_height running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
          height <- input[["plot_height"]]
-         print(paste0("Plot Height: ", height))
+         #print(paste0("Plot Height: ", height))
          height
       })
 
@@ -1550,7 +1559,7 @@ plots_server <- function(module_id,
       plt_as_girafe <- shiny::reactive({
          req(plot_height())
          req(plt_interactive_layers())
-         print("plt_as_girafe running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
+         #print("plt_as_girafe running r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r-r")
 
          res <- list(plot = NULL, selected_layer = NULL)
 
@@ -1561,8 +1570,8 @@ plots_server <- function(module_id,
          user_saturation <- (input[["user_saturation"]] / 100) # -"-
 
 
-         if(enable_interactivity) {
-            #print("interactivity mode in plt_as_girafe")
+         if (enable_interactivity) {
+            ##print("interactivity mode in plt_as_girafe")
             selected_element <- shiny::isolate(selected_element())
             selected_layer <- selected_layer_and_element()$layer
 
@@ -1581,7 +1590,7 @@ plots_server <- function(module_id,
             selected_element <- c()
          }
 
-         #print("SEL::::::")
+         ##print("SEL::::::")
          #print(selected_element)
          ggiraph_plt <- ggiraph::girafe(ggobj = plt, width_svg = 6, height_svg = 6 * plot_height,
                                         options = list(
@@ -1600,9 +1609,9 @@ plots_server <- function(module_id,
                                            ggiraph::opts_hover_inv(css = paste0("opacity:", 0.5)),
                                            ggiraph::opts_selection_inv(css = ggiraph::girafe_css(css = paste0("filter: opacity(", user_opacity, ") brightness(1) saturate(", user_saturation, ");"),
                                                                                                  point = paste0("filter: opacity(", user_opacity, ") brightness(1) saturate(", user_saturation, ");"))),
-                                           ggiraph::opts_selection(css = ggiraph::girafe_css(css = "filter: saturate(2);"
-                                                                                             ,area = "filter: saturate(2);"
-                                                                                             ,point = "filter: saturate(2);"
+                                           ggiraph::opts_selection(css = ggiraph::girafe_css(css = "filter: saturate(2);",
+                                                                                              area = "filter: saturate(2);",
+                                                                                              point = "filter: saturate(2);"
                                            ),
                                            type = "single",
                                            selected = selected_element)
@@ -1618,7 +1627,7 @@ plots_server <- function(module_id,
       # UI rendering for ggiraph plot
       output[["girafe_plot"]] <- ggiraph::renderGirafe({
          req(v_dataset_list())
-         print("renderGirafe running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O")
+         #print("renderGirafe running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O")
          plt <- plt_as_girafe()$plot
 
          # Demonstration why cosmetic settings are necessary in some cases.
@@ -1641,7 +1650,7 @@ plots_server <- function(module_id,
       output[["plotly_plot"]] <- plotly::renderPlotly({
          req(plt_by_app_creator()$class == "plotly")
          req(v_dataset_list())
-         print("renderPlotly running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O")
+         #print("renderPlotly running -o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-o-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O-O")
          plt <- plt_by_app_creator()$plot
          plt
       }) |> shiny::bindEvent(plt_by_app_creator(),
@@ -1723,7 +1732,9 @@ mod_plots <- function(module_id,
          plots_ui(module_id = module_id, app_creator_elements = names(formals(plt_function)))
       },
       server = function(afmm) {
-         dataset_list <- shiny::reactive({afmm$filtered_dataset_list()[dataset_names]})
+         dataset_list <- shiny::reactive({
+           afmm$filtered_dataset_list()[dataset_names]
+           })
 
          # jumping to dv.papo
          on_sbj_click_fun <- NULL

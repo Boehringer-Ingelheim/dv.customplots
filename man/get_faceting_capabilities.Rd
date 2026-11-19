@@ -7,7 +7,7 @@
 get_faceting_capabilities(ggplot_obj)
 }
 \arguments{
-\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot2::ggplot} A ggplot2 plot to inspect.}
+\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot} A ggplot2 plot to inspect.}
 }
 \value{
 A named list including "active", "used_dimensions", "n_dimension_val", "free_x", "free_y", "vars", "amount_panels", "strip_pos", "choices_for_labeling", "used_labeling"

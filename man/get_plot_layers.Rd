@@ -7,7 +7,7 @@
 get_plot_layers(ggplot_obj)
 }
 \arguments{
-\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot2::ggplot} A ggplot2 plot object.}
+\item{ggplot_obj}{\link[ggplot2:ggplot]{ggplot} A ggplot2 plot object.}
 }
 \value{
 A named list of supported layers contained in the plot.

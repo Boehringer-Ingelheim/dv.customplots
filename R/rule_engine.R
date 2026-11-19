@@ -51,29 +51,32 @@ get_ui_dependencies <- function(app_creator_ui) {
 #' @returns A single logical value: `TRUE` if any applicable rule changes the UI element's value, or `FALSE` otherwise.
 #' @export
 evaluate_rules_for <- function(element, session, reactive_inputs, default_value, apply_updates) {
-   id <- element$ui_id
-   target_type <- element$element_type
-   all_rules <- element$rules
+  id <- element$ui_id
+  target_type <- element$element_type
+  all_rules <- element$rules
 
-   prep_col_sel <- all_rules[unlist(lapply(all_rules, function(r) r$type == "prepared_column_selection"))]
-   prep_lvl_sel <- all_rules[unlist(lapply(all_rules, function(r) r$type == "prepared_levels_selection"))]
-   # deprecated:
-   #set_if_rule <- all_rules[unlist(lapply(all_rules, function(r) r$type == "set_if"))]
-   #freeze_if_rule <- all_rules[unlist(lapply(all_rules, function(r) r$type == "freeze_if"))]
+  prep_col_sel <- all_rules[unlist(lapply(all_rules, function(r) r$type == "prepared_column_selection"))]
+  prep_lvl_sel <- all_rules[unlist(lapply(all_rules, function(r) r$type == "prepared_levels_selection"))]
+  # deprecated:
+  #set_if_rule <- all_rules[unlist(lapply(all_rules, function(r) r$type == "set_if"))]
+  #freeze_if_rule <- all_rules[unlist(lapply(all_rules, function(r) r$type == "freeze_if"))]
 
-   apply_order <- c(prep_col_sel, prep_lvl_sel) #, set_if_rule, freeze_if_rule
+  apply_order <- c(prep_col_sel, prep_lvl_sel) #, set_if_rule, freeze_if_rule
 
-   val_changed <- any(
-      vapply(apply_order, function(rule) check_rule(target_id = id,
-                                                    rule = rule,
-                                                    target_type = target_type,
-                                                    default_value = default_value,
-                                                    session = session,
-                                                    reactive_inputs = reactive_inputs,
-                                                    apply_updates = apply_updates), logical(1))
-   )
+  val_changed <- any(
+    vapply(apply_order, function(rule) {
+      check_rule(target_id = id,
+                 rule = rule,
+                 target_type = target_type,
+                 default_value = default_value,
+                 session = session,
+                 reactive_inputs = reactive_inputs,
+                 apply_updates = apply_updates)
+    },
+    logical(1))
+  )
 
-   return(val_changed)
+  return(val_changed)
 }
 
 
@@ -187,10 +190,10 @@ check_rule <- function(target_id, rule, target_type, default_value, session, rea
       still_valid_values <- character(0)
 
       # determining if the value has changed and if some values are still valid for select inputs with multiple = TRUE
-      if(is.null(old_value)) { # can be NULL in the following scenario: User deselects all Selections from a multiple Select. Then he uses global Filter and all possible Choices dissapear from that element. Then he changes global Filter back so that choices are available again.
+      if (is.null(old_value)) { # can be NULL in the following scenario: User deselects all Selections from a multiple Select. Then he uses global Filter and all possible Choices dissapear from that element. Then he changes global Filter back so that choices are available again.
          value_changed <- TRUE
          still_valid_values <- c()
-      } else if(length(old_value) > 1) { # so a vector
+      } else if (length(old_value) > 1) { # so a vector
          value_changed <- !all(old_value %in% choices)
          still_valid_values <- dplyr::intersect(old_value, choices)
          value_for_update <- default_value
@@ -198,8 +201,8 @@ check_rule <- function(target_id, rule, target_type, default_value, session, rea
          value_changed <- !(old_value %in% choices)
       }
 
-      value_for_update <- if(value_changed) {
-         if(length(still_valid_values)) still_valid_values
+      value_for_update <- if (value_changed) {
+         if (length(still_valid_values)) still_valid_values
          else NULL # using NULL here. But this gets replaced in the update_ui_element Function with the first choice
       } else {
          old_value
@@ -224,7 +227,7 @@ check_rule <- function(target_id, rule, target_type, default_value, session, rea
       df_name <- rule$reactive_sources$dataset
       datatype <- rule$datatype_for_col
       dataset <- dataset_list[[df_name]]
-      print(datatype)
+      #print(datatype)
       choices <- names(dataset)[vapply(dataset, function(col) inherits(col, datatype), logical(1))]
 
       if (!is.null(rule$limit_to)) choices <- intersect(choices, rule$limit_to) # filter to the limits if supplied by the App Creator in the UI Rule
@@ -233,18 +236,18 @@ check_rule <- function(target_id, rule, target_type, default_value, session, rea
       still_valid_values <- character(0)
 
       # determining if the value has changed and if some values are still valid for select inputs with multiple = TRUE
-      if(is.null(old_value)) { # can be NULL in the following scenario: User deselects all Selections from a multiple Select. Then he uses global Filter and all possible Choices dissapear from that element. Then he changes global Filter back so that choices are available again.
+      if (is.null(old_value)) { # can be NULL in the following scenario: User deselects all Selections from a multiple Select. Then he uses global Filter and all possible Choices dissapear from that element. Then he changes global Filter back so that choices are available again.
          value_changed <- TRUE
          still_valid_values <- c()
-      } else if(length(old_value) > 1) { # vektor with length > 2 (so multiple selection)
+      } else if (length(old_value) > 1) { # vektor with length > 2 (so multiple selection)
          value_changed <- !all(old_value %in% choices)
          still_valid_values <- intersect(old_value, choices)
       } else { # with a single value
          value_changed <- !(old_value %in% choices)
       }
 
-      value_for_update <- if(value_changed) {
-         if(length(still_valid_values)) still_valid_values
+      value_for_update <- if (value_changed) {
+         if (length(still_valid_values)) still_valid_values
          else NULL # same as above: a valid value will be selected in update_ui_element()
       } else {
          old_value

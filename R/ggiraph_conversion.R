@@ -4,7 +4,7 @@
 #' @param subjid_var `[character(1) | NULL]` Optional subject identifier variable name used for aggregation. Only used in the replace_geom_boxplot_with_interactive function.
 #'
 #' @returns `[ggplot]` A ggplot2 object where supported layers are replaced by interactive layers.
-substitute_with_interactive_layers <- function(ggplot_obj, subjid_var){
+substitute_with_interactive_layers <- function(ggplot_obj, subjid_var) {
    plt_build <- ggplot2::ggplot_build(ggplot_obj) # using ggplot_build() to make "computed_mapping" available
    plot_layers <- plt_build$plot$layers
 
@@ -53,10 +53,10 @@ substitute_with_interactive_layers <- function(ggplot_obj, subjid_var){
 #' @returns A converted ggiraph layer.
 replace_geom_bar_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
    if (!inherits(ggplot_layer$geom, "GeomBar")) return(ggplot_layer)
-   print("FUNC REPLAC_goem_bar_with_interactive ")
+   #print("FUNC REPLAC_goem_bar_with_interactive ")
 
    layer_data <- ggplot_layer$data
-   plot_data <-ggplot_obj$data
+   plot_data <- ggplot_obj$data
    dataset <- if (!is.null(layer_data) && length(layer_data) > 0) layer_data else plot_data
 
    mapping <- ggplot_layer$computed_mapping
@@ -72,7 +72,7 @@ replace_geom_bar_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_v
 
 
    ggiraph_layer <- ggiraph::geom_bar_interactive(
-      mapping  = aes(data_id = .data[["dataid"]],
+      mapping  = ggplot2::aes(data_id = .data[["dataid"]],
                      tooltip = .data[["tt"]]),
       data     = dataset,
       stat     = ggplot_layer$stat,
@@ -101,10 +101,10 @@ replace_geom_bar_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_v
 #' @returns A converted ggiraph layer.
 replace_geom_col_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
    if (!inherits(ggplot_layer$geom, "GeomBar")) return(ggplot_layer)
-   print("FUNC REPLAC_geom_col_with_interactive ")
+   #print("FUNC REPLAC_geom_col_with_interactive ")
 
    layer_data <- ggplot_layer$data
-   plot_data <-ggplot_obj$data
+   plot_data <- ggplot_obj$data
    dataset <- if (!is.null(layer_data) && length(layer_data) > 0) layer_data else plot_data
 
    mapping <- ggplot_layer$computed_mapping
@@ -119,7 +119,7 @@ replace_geom_col_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_v
 
 
    ggiraph_layer <- ggiraph::geom_col_interactive(
-      mapping  = aes(data_id = .data[["dataid"]],
+      mapping  = ggplot2::aes(data_id = .data[["dataid"]],
                      tooltip = .data[["tt"]]),
       data     = dataset,
       stat     = ggplot_layer$stat,
@@ -151,7 +151,7 @@ replace_geom_point_with_interactive <- function(ggplot_layer, ggplot_obj, subjid
    if (!inherits(ggplot_layer$geom, "GeomPoint")) return(ggplot_layer)
 
    layer_data <- ggplot_layer$data
-   plot_data <-ggplot_obj$data
+   plot_data <- ggplot_obj$data
    dataset <- if (!is.null(layer_data) && length(layer_data) > 0) layer_data else plot_data
 
    mapping <- ggplot_layer$computed_mapping
@@ -165,7 +165,7 @@ replace_geom_point_with_interactive <- function(ggplot_layer, ggplot_obj, subjid
 
 
    ggiraph_layer <- ggiraph::geom_point_interactive(
-      mapping  = aes(data_id = .data[["dataid"]],
+      mapping  = ggplot2::aes(data_id = .data[["dataid"]],
                      tooltip = .data[["tt"]]),
       data     = dataset,
       stat     = ggplot_layer$stat,
@@ -190,11 +190,11 @@ replace_geom_point_with_interactive <- function(ggplot_layer, ggplot_obj, subjid
 #'
 #' @returns A converted ggiraph layer.
 replace_geom_line_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
-   print("Func replace_geom_line_with_interactive called.")
+   #print("Func replace_geom_line_with_interactive called.")
    if (!inherits(ggplot_layer$geom, "GeomLine")) return(ggplot_layer)
 
    layer_data <- ggplot_layer$data
-   plot_data <-ggplot_obj$data
+   plot_data <- ggplot_obj$data
    dataset <- if (!is.null(layer_data) && length(layer_data) > 0) layer_data else plot_data
 
    mapping <- ggplot_layer$computed_mapping
@@ -208,9 +208,9 @@ replace_geom_line_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_
 
 
    ggiraph_layer <- ggiraph::geom_line_interactive(
-      mapping  = aes(data_id = .data[["dataid"]],
+      mapping  = ggplot2::aes(data_id = .data[["dataid"]],
                      tooltip = .data[["tt"]],
-                     tooltip_fill = after_scale(colour)),
+                     tooltip_fill = ggplot2::after_scale(.data[["colour"]])),
       data     = dataset,
       stat     = ggplot_layer$stat,
       position = ggplot_layer$position,
@@ -234,11 +234,11 @@ replace_geom_line_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_
 #'
 #' @returns A converted ggiraph layer.
 replace_geom_step_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
-   print("Func replace_geom_step_with_interactive called.")
+   #print("Func replace_geom_step_with_interactive called.")
    if (!inherits(ggplot_layer$geom, "GeomStep")) return(ggplot_layer)
 
    layer_data <- ggplot_layer$data
-   plot_data <-ggplot_obj$data
+   plot_data <- ggplot_obj$data
    dataset <- if (!is.null(layer_data) && length(layer_data) > 0) layer_data else plot_data
 
    mapping <- ggplot_layer$computed_mapping
@@ -251,10 +251,10 @@ replace_geom_step_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_
                                              aggregation_vars_dataid = cols_for_dataid_aggregation)
 
    ggiraph_layer <- ggiraph::geom_step_interactive(
-      mapping  = aes(data_id = .data[["dataid"]],
+      mapping  = ggplot2::aes(data_id = .data[["dataid"]],
                      tooltip = .data[["tt"]],
-                     group = tt,
-                     tooltip_fill = after_scale(colour)), # because otherwise tooltips would be transparent for lines and steps, because the color of the lines is defined by the stroke instead of fill.
+                     group = .data[["tt"]],
+                     tooltip_fill = ggplot2::after_scale(.data[["colour"]])), # because otherwise tooltips would be transparent for lines and steps, because the color of the lines is defined by the stroke instead of fill.
                      # the girafe(use_stroke = TRUE) would work, but it then only displays the border of the tooltip in that colour.With use_fill = TRUE the tooltip_fill column is used for colouring the tooltip backgrounds.
       data     = dataset,
       stat     = ggplot_layer$stat,
@@ -285,7 +285,7 @@ replace_geom_boxplot_with_interactive <- function(ggplot_layer, ggplot_obj, subj
    if (!inherits(ggplot_layer$geom, "GeomBoxplot")) return(ggplot_layer)
 
    layer_data <- ggplot_layer$data
-   plot_data <-ggplot_obj$data
+   plot_data <- ggplot_obj$data
    dataset <- if (!is.null(layer_data) && length(layer_data) > 0) layer_data else plot_data
 
    mapping <- ggplot_layer$computed_mapping
@@ -301,10 +301,10 @@ replace_geom_boxplot_with_interactive <- function(ggplot_layer, ggplot_obj, subj
    y_col <- get_used_col_for_aes(mapping[["y"]])
 
    cols_for_tt_aggregation <- get_columns_with_labels(dataset = dataset, columns = cols_for_tt_aggregation)
-   map_aggr_vars_tt <- setNames(
+   map_aggr_vars_tt <- stats::setNames(
          lapply(names(cols_for_tt_aggregation), function(c_name) {
             c <- cols_for_tt_aggregation[[c_name]]
-            expr(paste0(!!c_name, " = ", .data[[!!sym(c)]]))
+            rlang::expr(paste0(!!c_name, " = ", .data[[!!rlang::sym(c)]]))
          }),
          cols_for_tt_aggregation
    )
@@ -312,24 +312,25 @@ replace_geom_boxplot_with_interactive <- function(ggplot_layer, ggplot_obj, subj
 
 
    # Build aes expression dynamically because .data[[col]] only works inside data mask, but lapply / do.call dont work inside after_stat()
-   expr_list_tt <- lapply(cols_for_tt_aggregation, function(col) expr(.data[[!!col]]))
-   tt_expr <- expr(paste(!!!expr_list_tt, sep = "\n"))
+   expr_list_tt <- lapply(cols_for_tt_aggregation, function(col) rlang::expr(.data[[!!col]]))
+   tt_expr <- rlang::expr(paste(!!!expr_list_tt, sep = "\n"))
 
    ggiraph_layer <- ggiraph::geom_boxplot_interactive(
       data     = dataset,
-      mapping  = aes(data_id = .data[["dataid"]],
+      mapping  = ggplot2::aes(data_id = .data[["dataid"]],
                      group = interaction(!!!lapply(cols_for_tt_aggregation, function(col) dataset[[col]])), # group mustn't be created with after_stat() because the outlier.tooltip wouldn't work
-                     tooltip = after_stat({paste(
+                     tooltip = ggplot2::after_stat({
+                       paste(
                         !!tt_expr, "\n \n",
                         "Q1: ", .data[["lower"]], "\n",
                         "Q3: ", .data[["upper"]], "\n",
                         "Median: ", .data[["middle"]]
                      )}),
-                     outlier.tooltip = paste0(column_with_label_for_tt(dataset, subjid_var), " = ", .data[[subjid_var]] , "\n",
+                     outlier.tooltip = paste0(column_with_label_for_tt(dataset, subjid_var), " = ", .data[[subjid_var]], "\n",
                                                column_with_label_for_tt(dataset, y_col), " = ", .data[[y_col]]),
                      outlier.data_id = .data[["dataid"]],
                      !!!map_aggr_vars_tt,
-                     layer_pos = paste0("LAYER_POS=", layer_position,"|")),
+                     layer_pos = paste0("LAYER_POS=", layer_position, "|")),
       extra_interactive_params = c("layer_pos", cols_for_tt_aggregation),
       position = ggplot_layer$position,
       inherit.aes = inherit_aes
@@ -352,9 +353,16 @@ replace_geom_boxplot_with_interactive <- function(ggplot_layer, ggplot_obj, subj
 get_used_col_for_aes <- function(expr) {
    expr <- rlang::get_expr(expr)
 
-   if(rlang::is_symbol(expr)) return(rlang::as_name(expr))
-   else if (rlang::is_call(expr, "[[")) return(rlang::as_string(expr[[3]]))
-   else return(NULL)
+   if (rlang::is_symbol(expr)) {
+     return(rlang::as_name(expr))
+   } else if (rlang::is_call(expr, "[[")) {
+     return(rlang::as_string(expr[[3]]))
+   } else if (rlang::is_call(expr, "$")) {
+     return(rlang::as_name(expr[[3]]))
+   } else {
+     return(NULL)
+   }
+
 }
 
 
@@ -363,10 +371,10 @@ get_used_col_for_aes <- function(expr) {
 apply_stat_for_bar_layer <- function(plot_or_layer_data, factor_cols, usubjid) {
    df <- plot_or_layer_data
    test <- df |>
-      dplyr::group_by(dplyr::across(all_of(factor_cols))) |>
-      summarise(count = n(),
+      dplyr::group_by(dplyr::across(dplyr::all_of(factor_cols))) |>
+      dplyr::summarise(count = dplyr::n(),
       ids = list(.data[[usubjid]]),
-      .groups  ="drop")
+      .groups = "drop")
 
 }
 
@@ -382,26 +390,26 @@ apply_stat_for_bar_layer <- function(plot_or_layer_data, factor_cols, usubjid) {
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
 create_geom_bar_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid, stat) {
-   print("Func create_geom_bar_tooltip called.")
+   #print("Func create_geom_bar_tooltip called.")
 
    drilldown_active <- TRUE
    dataset <- dataset |>
       dplyr::ungroup() |>
-      dplyr::add_count(dplyr::across(all_of(aggregation_vars_tt)), name = "n") |>
+      dplyr::add_count(dplyr::across(dplyr::all_of(aggregation_vars_tt)), name = "n") |>
       dplyr::mutate(
          tt = paste0(
             do.call(
                paste,
                c(
                   dplyr::across(
-                     all_of(aggregation_vars_tt),
-                     ~ paste0(column_with_label_for_tt(dataset, cur_column()), " = ", .x)
+                    tidyselect::all_of(aggregation_vars_tt),
+                     ~ paste0(column_with_label_for_tt(dataset, dplyr::cur_column()), " = ", .x)
                   ),
                   sep = "<br>"
                )
             ),
             "<br><br>",
-            paste0("Count: ", n)
+            paste0("Count: ", .data$n)
       ))
 
 
@@ -412,16 +420,26 @@ create_geom_bar_tt_and_dataid <- function(dataset, layer_position, aggregation_v
       dataset <- dataset |>
          dplyr::mutate(
             dataid = do.call(paste,
-                              c(dplyr::across(all_of(aggregation_vars_dataid), ~ paste0(cur_column(), "=", .x)), sep = "|"))
+                              c(dplyr::across(tidyselect::all_of(aggregation_vars_dataid), ~ paste0(dplyr::cur_column(), "=", .x)), sep = "|"))
          )
    }
 
 
    if (drilldown_active) {
-      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position,"||", dataid))
+      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position, "||", .data[["dataid"]]))
    }
    return(dataset)
 }
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -435,7 +453,7 @@ create_geom_bar_tt_and_dataid <- function(dataset, layer_position, aggregation_v
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
 create_geom_col_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
-   print("Func create_geom_col_tt_and_dataid called.")
+   #print("Func create_geom_col_tt_and_dataid called.")
    drilldown_active <- TRUE
 
    dataset <- dataset |>
@@ -445,8 +463,8 @@ create_geom_col_tt_and_dataid <- function(dataset, layer_position, aggregation_v
             paste,
             c(
                dplyr::across(
-                  all_of(aggregation_vars_tt),
-                  ~ paste0(column_with_label_for_tt(dataset, cur_column()), " = ", .x)
+                 dplyr::all_of(aggregation_vars_tt),
+                  ~ paste0(column_with_label_for_tt(dataset, dplyr::cur_column()), " = ", .x)
                ),
                sep = "<br>"
             )
@@ -460,13 +478,13 @@ create_geom_col_tt_and_dataid <- function(dataset, layer_position, aggregation_v
       dataset <- dataset |>
          dplyr::mutate(
             dataid = do.call(paste,
-                             c(dplyr::across(all_of(aggregation_vars_dataid), ~ paste0(cur_column(), "=", .x)), sep = "|"))
+                             c(dplyr::across(dplyr::all_of(aggregation_vars_dataid), ~ paste0(dplyr::cur_column(), "=", .x)), sep = "|"))
          )
    }
 
 
    if (drilldown_active) {
-      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position,"||", dataid))
+      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position, "||", .data[["dataid"]]))
    }
 
    return(dataset)
@@ -485,7 +503,7 @@ create_geom_col_tt_and_dataid <- function(dataset, layer_position, aggregation_v
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
 create_geom_point_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
-   print("Func create_geom_point_tt_and_dataid called.")
+   #print("Func create_geom_point_tt_and_dataid called.")
    drilldown_active <- TRUE
 
 
@@ -496,8 +514,8 @@ create_geom_point_tt_and_dataid <- function(dataset, layer_position, aggregation
             paste,
             c(
                dplyr::across(
-                  all_of(aggregation_vars_tt),
-                  ~ paste0(column_with_label_for_tt(dataset, cur_column()), " = ", .x)
+                 dplyr::all_of(aggregation_vars_tt),
+                  ~ paste0(column_with_label_for_tt(dataset, dplyr::cur_column()), " = ", .x)
                ),
                sep = "<br>"
             )
@@ -511,13 +529,13 @@ create_geom_point_tt_and_dataid <- function(dataset, layer_position, aggregation
       dataset <- dataset |>
          dplyr::mutate(
             dataid = do.call(paste,
-                             c(dplyr::across(all_of(aggregation_vars_dataid), ~ paste0(cur_column(), "=", .x)), sep = "|"))
+                             c(dplyr::across(dplyr::all_of(aggregation_vars_dataid), ~ paste0(dplyr::cur_column(), "=", .x)), sep = "|"))
          )
    }
 
 
    if (drilldown_active) {
-      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position,"||", dataid))
+      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position, "||", .data[["dataid"]]))
    }
 
    return(dataset)
@@ -534,7 +552,8 @@ create_geom_point_tt_and_dataid <- function(dataset, layer_position, aggregation
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
 create_geom_line_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
-   print("Func create_geom_line_tooltip called.")
+
+   #print("Func create_geom_line_tooltip called.")
 
    drilldown_active <- TRUE
 
@@ -542,7 +561,7 @@ create_geom_line_tt_and_dataid <- function(dataset, layer_position, aggregation_
       dplyr::ungroup() |>
       dplyr::mutate(
          tt = do.call(paste,
-                      c(dplyr::across(all_of(aggregation_vars_tt), ~ paste0(column_with_label_for_tt(dataset, cur_column()), " = ", .x)), sep = "<br>")
+                      c(dplyr::across(dplyr::all_of(aggregation_vars_tt), ~ paste0(column_with_label_for_tt(dataset, dplyr::cur_column()), " = ", .x)), sep = "<br>")
          )
       )
 
@@ -553,12 +572,13 @@ create_geom_line_tt_and_dataid <- function(dataset, layer_position, aggregation_
       dataset <- dataset |>
          dplyr::mutate(
             dataid = do.call(paste,
-                             c(dplyr::across(all_of(aggregation_vars_dataid), ~ paste0(cur_column(), "=", .x)), sep = "|"))
+                             c(dplyr::across(dplyr::all_of(aggregation_vars_dataid), ~ paste0(dplyr::cur_column(), "=", .x)), sep = "|"))
          )
    }
 
    if (drilldown_active) {
-      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position,"||", dataid))
+
+      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position, "||", .data[["dataid"]]))
    }
    return(dataset)
 }
@@ -574,7 +594,7 @@ create_geom_line_tt_and_dataid <- function(dataset, layer_position, aggregation_
 #'
 #' @returns A dataset with the ad`ditional columns "tt" and "dataid"
 create_geom_boxplot_dataid  <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
-   print("Func create_geom_boxplot_dataid called.")
+   #print("Func create_geom_boxplot_dataid called.")
 
    drilldown_active <- TRUE
 
@@ -589,8 +609,8 @@ create_geom_boxplot_dataid  <- function(dataset, layer_position, aggregation_var
                paste,
                c(
                   dplyr::across(
-                     all_of(aggregation_vars_dataid),
-                     ~ paste0(cur_column(), "=", .x)
+                    dplyr::all_of(aggregation_vars_dataid),
+                     ~ paste0(dplyr::cur_column(), "=", .x)
                   ),
                   sep = "|"
                )
@@ -598,7 +618,7 @@ create_geom_boxplot_dataid  <- function(dataset, layer_position, aggregation_var
    }
 
    if (drilldown_active) {
-      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position,"||", dataid))
+      dataset <- dataset |> dplyr::mutate(dataid = paste0("LAYER_POS=", layer_position, "||", .data[["dataid"]]))
    }
    return(dataset)
 }
@@ -638,7 +658,7 @@ get_layer_geom_name <- function(layer) {
 #'
 #' @returns A named list with the elements for_dataid and for_tt which both have a character vector as values that contain the aggregation variables of that layer that can be used for the tooltip and dataid.
 get_aggregation_vars_for_layer <- function(built_plot, built_layer, subjid_var = NULL) {
-   print("Func get_aggregation_vars_for_layer")
+   #print("Func get_aggregation_vars_for_layer")
    geom_name <- get_layer_geom_name(built_layer)
 
    aes_mapping_values_tt <- list()
@@ -674,6 +694,16 @@ get_aggregation_vars_for_layer <- function(built_plot, built_layer, subjid_var =
 
    mapping <- built_layer$computed_mapping
 
+   mapping <- built_layer$computed_mapping
+
+   #print("geom_name")
+   #print(geom_name)
+
+   #print("mapping names")
+   #print(names(mapping))
+
+   #print("mapping")
+   #print(mapping)
 
    for (param_name in names(mapping)) {
       if (!(param_name %in% names(aes_mapping_values_tt))) next # only extracting relevant parameters (the ones in aes_mapping_values)
@@ -707,5 +737,14 @@ get_aggregation_vars_for_layer <- function(built_plot, built_layer, subjid_var =
 
    cols_for_aggregation_dataid <- unique(cols_for_aggregation_dataid)
    cols_for_aggregation_tt <- unique(cols_for_aggregation_tt)
+
+
+   #print("cols_for_aggregation_tt")
+   #print(cols_for_aggregation_tt)
+
+   #print("cols_for_aggregation_dataid")
+   #print(cols_for_aggregation_dataid)
+
+
    return(list(for_dataid = cols_for_aggregation_dataid, for_tt = cols_for_aggregation_tt))
 }

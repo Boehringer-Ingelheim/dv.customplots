@@ -7,9 +7,9 @@
 inspect_geom_boxplot_layer(geom_layer, plot_obj)
 }
 \arguments{
-\item{geom_layer}{\link[ggplot2:Layer-class]{ggplot2::Layer} ggüöpt2 layer object}
+\item{geom_layer}{\link[ggplot2:Layer]{Layer} ggüöpt2 layer object}
 
-\item{plot_obj}{\link[ggplot2:ggplot]{ggplot2::ggplot} A ggplot2 plot object to consider plot-level mappings.}
+\item{plot_obj}{\link[ggplot2:ggplot]{ggplot} A ggplot2 plot object to consider plot-level mappings.}
 }
 \value{
 a named list where the list names correspond to different aesthetics.

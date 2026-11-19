@@ -5,36 +5,36 @@
 #'
 #' @returns A list with "layer_capabilities" (list by geom type) and "faceting_capabilities".
 get_plot_capabilities <- function(ggplot_obj) {
-   print("Func plot_capabilities() called.")
-   layers <- get_plot_layers(ggplot_obj = ggplot_obj)
+  #print("Func plot_capabilities() called.")
+  layers <- get_plot_layers(ggplot_obj = ggplot_obj)
 
-   layer_capabilities <- lapply(layers, function(layer_group) { # layer group because get_plot_layers returns a list with the layers grouped after their type
-      geom_name <- layer_group[[1]]$name
-      # only analyzing supported layers
-      use_inspect_function <- switch(
-         geom_name,
-         geom_point = inspect_geom_point_layer,
-         geom_bar = inspect_geom_bar_layer,
-         geom_boxplot = inspect_geom_boxplot_layer,
-         geom_line = inspect_geom_line_layer,
-         geom_step = inspect_geom_step_layer,
-         geom_col = inspect_geom_col_layer,
-         geom_text = inspect_geom_text_layer,
-         NULL
-      )
-      if(is.null(use_inspect_function)) return(NULL)
-      res <- lapply(layer_group, function(layer) {
-         uis <- use_inspect_function(geom_layer = layer$layer, plot_obj = ggplot_obj)
-         per_layer <- list(elements = uis, layer_position = layer$layer_position, layer_type = geom_name)
-         per_layer <- assign_cosmetic_ui_ids(per_layer)
-      })
+  layer_capabilities <- lapply(layers, function(layer_group) { # layer group because get_plot_layers returns a list with the layers grouped after their type
+    geom_name <- layer_group[[1]]$name
+    # only analyzing supported layers
+    use_inspect_function <- switch(
+      geom_name,
+      geom_point = inspect_geom_point_layer,
+      geom_bar = inspect_geom_bar_layer,
+      geom_boxplot = inspect_geom_boxplot_layer,
+      geom_line = inspect_geom_line_layer,
+      geom_step = inspect_geom_step_layer,
+      geom_col = inspect_geom_col_layer,
+      geom_text = inspect_geom_text_layer,
+      NULL
+    )
+    if (is.null(use_inspect_function)) return(NULL)
+    res <- lapply(layer_group, function(layer) {
+      uis <- use_inspect_function(geom_layer = layer$layer, plot_obj = ggplot_obj)
+      per_layer <- list(elements = uis, layer_position = layer$layer_position, layer_type = geom_name)
+      per_layer <- assign_cosmetic_ui_ids(per_layer)
+    })
 
-   })
+  })
 
-   faceting_capabilities <- get_faceting_capabilities(ggplot_obj)
+  faceting_capabilities <- get_faceting_capabilities(ggplot_obj)
 
-   res <- list(layer_capabilities = layer_capabilities, faceting = faceting_capabilities)
-   return(res)
+  res <- list(layer_capabilities = layer_capabilities, faceting = faceting_capabilities)
+  return(res)
 }
 
 
@@ -45,79 +45,78 @@ get_plot_capabilities <- function(ggplot_obj) {
 #'
 #' @returns A named list including "active", "used_dimensions", "n_dimension_val", "free_x", "free_y", "vars", "amount_panels", "strip_pos", "choices_for_labeling", "used_labeling"
 get_faceting_capabilities <- function(ggplot_obj) {
-   faceting_active <- FALSE
-   used_dimension <- NULL
-   n_dimension_val <- NULL
-   vars <- NULL
-   both_specified <- FALSE
-   free_y <- FALSE
-   free_x <- FALSE
-   amount_panels <- NULL
-   faceting_vars <- NULL
-   strip_position <- NULL
-   used_labeling <- NULL
-   choices_for_labeling <- NULL
-   app_creator_labeller_name <- NULL
+  faceting_active <- FALSE
+  used_dimension <- NULL
+  n_dimension_val <- NULL
+  vars <- NULL
+  both_specified <- FALSE
+  free_y <- FALSE
+  free_x <- FALSE
+  amount_panels <- NULL
+  faceting_vars <- NULL
+  strip_position <- NULL
+  used_labeling <- NULL
+  choices_for_labeling <- NULL
+  app_creator_labeller_name <- NULL
 
-   # only facet wrap is supported at the moment. Could be extended to facet grid
-   if (!is.null(ggplot_obj$facet$params) && length(ggplot_obj$facet$params) > 0 && "FacetWrap" %in% class(ggplot_obj$facet)) {
-      faceting_active <- TRUE
+  # only facet wrap is supported at the moment. Could be extended to facet grid
+  if (!is.null(ggplot_obj$facet$params) && length(ggplot_obj$facet$params) > 0 && "FacetWrap" %in% class(ggplot_obj$facet)) {
+    faceting_active <- TRUE
 
-      gg_built <- ggplot2::ggplot_build(ggplot_obj)
-      amount_panels <- length(gg_built$layout$layout$PANEL)
+    gg_built <- ggplot2::ggplot_build(ggplot_obj)
+    amount_panels <- length(gg_built$layout$layout$PANEL)
 
-      dir <- ggplot_obj$facet$params$dir
-      n_col <- ggplot_obj$facet$params$ncol
-      n_row <- ggplot_obj$facet$params$nrow
+    dir <- ggplot_obj$facet$params$dir
+    n_col <- ggplot_obj$facet$params$ncol
+    n_row <- ggplot_obj$facet$params$nrow
 
-      n_col_exists <- !is.null(n_col) && length(n_col) > 0
-      n_row_exists <- !is.null(n_row) && length(n_row) > 0
+    n_col_exists <- !is.null(n_col) && length(n_col) > 0
+    n_row_exists <- !is.null(n_row) && length(n_row) > 0
 
-      if (n_col_exists && !n_row_exists) {
-         if (dir == "h") used_dimension <- "cols"
-         else used_dimension <- "rows"
-         n_dimension_val <- n_col
-      }
-      else if (n_row_exists && !n_col_exists) {
-         if (dir == "h") used_dimension <- "rows"
-         else used_dimension <- "cols"
-         n_dimension_val <- n_row
-      } else if (n_row_exists && n_col_exists) { # if dir is set to "v" then the nrow actually specify the amount of displayed columns in the panel and vice versa
-         used_dimension <- "cols"
-         n_dimension_val <- if(dir == "h") n_col else n_row
-      } else {
-         used_dimension <- "cols"
-         n_dimension_val <- ceiling(sqrt(amount_panels))
-      }
+    if (n_col_exists && !n_row_exists) {
+      if (dir == "h") used_dimension <- "cols"
+      else used_dimension <- "rows"
+      n_dimension_val <- n_col
+    } else if (n_row_exists && !n_col_exists) {
+      if (dir == "h") used_dimension <- "rows"
+      else used_dimension <- "cols"
+      n_dimension_val <- n_row
+    } else if (n_row_exists && n_col_exists) { # if dir is set to "v" then the nrow actually specify the amount of displayed columns in the panel and vice versa
+      used_dimension <- "cols"
+      n_dimension_val <- if (dir == "h") n_col else n_row
+    } else {
+      used_dimension <- "cols"
+      n_dimension_val <- ceiling(sqrt(amount_panels))
+    }
 
-      free_y <- ggplot_obj$facet$params$free$y # important to know because when the scales are free, the UI Element for specifiyng the axis tick intervals aren't available
-      free_x <- ggplot_obj$facet$params$free$x
-      faceting_vars <- names(ggplot_obj$facet$params)
-      strip_position <- ggplot_obj$facet$params$strip.position
+    free_y <- ggplot_obj$facet$params$free$y # important to know because when the scales are free, the UI Element for specifiyng the axis tick intervals aren't available
+    free_x <- ggplot_obj$facet$params$free$x
+    faceting_vars <- names(ggplot_obj$facet$params)
+    strip_position <- ggplot_obj$facet$params$strip.position
 
-      label_function <- ggplot_obj$facet$params$labeller
-      if (identical(label_function, ggplot2::label_value)) app_creator_labeller_name <- "Only values"
-      else if (identical(label_function, ggplot2::label_both)) app_creator_labeller_name <- "Variable names + values"
-      else app_creator_labeller_name <- "default"
+    label_function <- ggplot_obj$facet$params$labeller
+    if (identical(label_function, ggplot2::label_value)) app_creator_labeller_name <- "Only values"
+    else if (identical(label_function, ggplot2::label_both)) app_creator_labeller_name <- "Variable names + values"
+    else app_creator_labeller_name <- "default"
 
-      choices_for_labeling <- list()
-      choices_for_labeling[[app_creator_labeller_name]] <- label_function
-      choices_for_labeling[["Only values"]] <- ggplot2::label_value
-      choices_for_labeling[["Variable names + values"]] <- ggplot2::label_both
+    choices_for_labeling <- list()
+    choices_for_labeling[[app_creator_labeller_name]] <- label_function
+    choices_for_labeling[["Only values"]] <- ggplot2::label_value
+    choices_for_labeling[["Variable names + values"]] <- ggplot2::label_both
 
-   }
+  }
 
-   return(list(active = faceting_active,
-               dir = dir,
-               used_dimension = used_dimension,
-               n_dimension_val = n_dimension_val,
-               free_y = free_y,
-               free_x = free_x,
-               vars = faceting_vars,
-               amount_panels = amount_panels,
-               strip_pos = strip_position,
-               choices_for_labeling = choices_for_labeling,
-               used_labeling = app_creator_labeller_name))
+  return(list(active = faceting_active,
+              dir = dir,
+              used_dimension = used_dimension,
+              n_dimension_val = n_dimension_val,
+              free_y = free_y,
+              free_x = free_x,
+              vars = faceting_vars,
+              amount_panels = amount_panels,
+              strip_pos = strip_position,
+              choices_for_labeling = choices_for_labeling,
+              used_labeling = app_creator_labeller_name))
 }
 
 
@@ -128,7 +127,7 @@ get_faceting_capabilities <- function(ggplot_obj) {
 #'
 #' @returns A named list of supported layers contained in the plot.
 get_plot_layers <- function(ggplot_obj) {
-   print("Func get_plot_layers() called.")
+   #print("Func get_plot_layers() called.")
    layers_list <- list(geom_point = list(),
                        geom_bar = list(),
                        geom_col = list(),
@@ -168,7 +167,7 @@ get_plot_layers <- function(ggplot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_point_layer <- function(geom_layer, plot_obj) {
-   print("Func inspect_geom_point_layer() called")
+   #print("Func inspect_geom_point_layer() called")
    # the order of aesthetics in the list below determines the order of the generated UI Elements
    res <- list(size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
                alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -181,22 +180,22 @@ inspect_geom_point_layer <- function(geom_layer, plot_obj) {
    layer_mapping <- geom_layer$mapping
    plot_mapping <- plot_obj$mapping
    mapped_aesthetics <- c()
-   if(!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
    }
-   if(!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
    }
    mapped_aesthetics <- unique(mapped_aesthetics)
 
    # if an aesthetic is mapped to a dataset variable, possible should be FALSE (i.e. a cosmetic UI Element should not be generated for that aesthetic)
-   for(aes_name in names(res)) {
-      if(!aes_name %in% mapped_aesthetics) {
+   for (aes_name in names(res)) {
+      if (!aes_name %in% mapped_aesthetics) {
          res[[aes_name]]$possible <- TRUE
          val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]] # the get_geom_defaults() also returns the specified value by the App Creator (in case there was one specified)
          if (is.null(val) || is.na(val)) { # if the app creator didnt specifify a value for alpha or fill. Since there is no programmatic ggplot2 default for these aesthetics (when using ggplot2::get_geom_default(geom_point))
-            if(aes_name  == "alpha") val <- 1
-            else if(aes_name == "fill") val <- "black"
+            if (aes_name  == "alpha") val <- 1
+            else if (aes_name == "fill") val <- "black"
          }
          res[[aes_name]]$value <- val
       }
@@ -226,19 +225,19 @@ inspect_geom_text_layer <- function(geom_layer, plot_obj) {
    plot_mapping <- plot_obj$mapping
 
    mapped_aesthetics <- c()
-   if(!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
    }
-   if(!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
    }
    mapped_aesthetics <- unique(mapped_aesthetics)
-   for(aes_name in names(res)) {
-      if(!aes_name %in% mapped_aesthetics) {
+   for (aes_name in names(res)) {
+      if (!aes_name %in% mapped_aesthetics) {
          res[[aes_name]]$possible <- TRUE
          val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
          if (is.null(val) || is.na(val)) {
-            if(aes_name  == "alpha") val <- 1
+            if (aes_name  == "alpha") val <- 1
          }
          res[[aes_name]]$value <- val
       }
@@ -266,21 +265,21 @@ inspect_geom_bar_layer <- function(geom_layer, plot_obj) {
    plot_mapping <- plot_obj$mapping
 
    mapped_aesthetics <- c()
-   if(!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
    }
-   if(!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
    }
    mapped_aesthetics <- unique(mapped_aesthetics)
 
-   for(aes_name in names(res)) {
-      if(!aes_name %in% mapped_aesthetics) {
+   for (aes_name in names(res)) {
+      if (!aes_name %in% mapped_aesthetics) {
          res[[aes_name]]$possible <- TRUE
          val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
          if (is.null(val) || is.na(val)) {
-            if(aes_name  == "alpha") val <- 1
-            if(aes_name == "colour") val <- "None" # will be converted into NA again in ggplot_layers reactive
+            if (aes_name  == "alpha") val <- 1
+            if (aes_name == "colour") val <- "None" # will be converted into NA again in ggplot_layers reactive
          }
          res[[aes_name]]$value <- val
       }
@@ -318,34 +317,34 @@ inspect_geom_boxplot_layer <- function(geom_layer, plot_obj) {
    plot_mapping <- plot_obj$mapping
 
    mapped_aesthetics <- c()
-   if(!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
    }
-   if(!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
    }
    mapped_aesthetics <- unique(mapped_aesthetics)
 
-   for(aes_name in names(res_aes)) {
-      if(!aes_name %in% mapped_aesthetics) {
+   for (aes_name in names(res_aes)) {
+      if (!aes_name %in% mapped_aesthetics) {
          res_aes[[aes_name]]$possible <- TRUE
          val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
          if (is.null(val) || is.na(val)) {
-            if(aes_name  == "outlier.alpha" || aes_name == "alpha") val <- 1
+            if (aes_name  == "outlier.alpha" || aes_name == "alpha") val <- 1
          }
          res_aes[[aes_name]]$value <- val
       }
    }
 
    mapped_aes_geom_params <- c()
-   for(geom_param_name in names(res_geom_params)) {
+   for (geom_param_name in names(res_geom_params)) {
       if (geom_param_name %in% c("outlier.colour")) {
          if ("colour" %in% mapped_aesthetics) next # not generating a UI element for specifiying outlier colors, if the color of the boxes is specified
       }
       res_geom_params[[geom_param_name]]$possible <- TRUE
       val <- geom_layer$geom_params[[geom_param_name]]
       if (is.null(val) || is.na(val)) {
-         if(geom_param_name  == "outlier.alpha") val <- 1
+         if (geom_param_name  == "outlier.alpha") val <- 1
          else if (geom_param_name  == "outlier.colour") val <- "grey50"
       }
       res_geom_params[[geom_param_name]]$value <- val
@@ -381,19 +380,19 @@ inspect_geom_line_layer <- function(geom_layer, plot_obj) {
    plot_mapping <- plot_obj$mapping
 
    mapped_aesthetics <- c()
-   if(!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
    }
-   if(!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
    }
    mapped_aesthetics <- unique(mapped_aesthetics)
-   for(aes_name in names(res_aes)) {
-      if(!aes_name %in% mapped_aesthetics) {
+   for (aes_name in names(res_aes)) {
+      if (!aes_name %in% mapped_aesthetics) {
          res_aes[[aes_name]]$possible <- TRUE
          val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
          if (is.null(val) || is.na(val)) {
-            if(aes_name  == "alpha") val <- 1
+            if (aes_name  == "alpha") val <- 1
          }
          res_aes[[aes_name]]$value <- val
       }
@@ -423,19 +422,19 @@ inspect_geom_step_layer <- function(geom_layer, plot_obj) {
    plot_mapping <- plot_obj$mapping
 
    mapped_aesthetics <- c()
-   if(!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
    }
-   if(!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
    }
    mapped_aesthetics <- unique(mapped_aesthetics)
-   for(aes_name in names(res_aes)) {
-      if(!aes_name %in% mapped_aesthetics) {
+   for (aes_name in names(res_aes)) {
+      if (!aes_name %in% mapped_aesthetics) {
          res_aes[[aes_name]]$possible <- TRUE
          val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
          if (is.null(val) || is.na(val)) {
-            if(aes_name  == "alpha") val <- 1
+            if (aes_name  == "alpha") val <- 1
          }
          res_aes[[aes_name]]$value <- val
       }
@@ -465,22 +464,22 @@ inspect_geom_col_layer <- function(geom_layer, plot_obj) {
    plot_mapping <- plot_obj$mapping
 
    mapped_aesthetics <- c()
-   if(!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
    }
-   if(!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
       mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
    }
    mapped_aesthetics <- unique(mapped_aesthetics)
 
    colour_na <- FALSE
-   for(aes_name in names(res_aes)) {
-      if(!aes_name %in% mapped_aesthetics) {
+   for (aes_name in names(res_aes)) {
+      if (!aes_name %in% mapped_aesthetics) {
          res_aes[[aes_name]]$possible <- TRUE
          val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
          if (is.null(val) || is.na(val)) {
-            if(aes_name  == "alpha") val <- 1
-            else if(aes_name == "colour") {
+            if (aes_name  == "alpha") val <- 1
+            else if (aes_name == "colour") {
                val <- "grey50"
                colour_na <- TRUE
                res_aes[[aes_name]]$possible <- FALSE
@@ -611,8 +610,8 @@ nice_step <- function(x) {
    if (!is.finite(x) || x <= 0) return(NA_real_)
    p <- 10^floor(log10(x))
    r <- x / p
-   if (r <= 1) 1*p
-   else if (r <= 2) 2*p
-   else if (r <= 5) 5*p
-   else 10*p
+   if (r <= 1) 1 * p
+   else if (r <= 2) 2 * p
+   else if (r <= 5) 5 * p
+   else 10 * p
 }

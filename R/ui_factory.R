@@ -57,13 +57,13 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
       element_type <- NULL
       body <- NULL
       val <- params[[param_name]]
-      if(data_type == "symbol") type <- "dataset"
-      if(data_type == "logical") element_type <- "checkbox"
-      if(data_type == "character") {
+      if (data_type == "symbol") type <- "dataset"
+      if (data_type == "logical") element_type <- "checkbox"
+      if (data_type == "character") {
          element_type <- "select"
          body$multiple <- FALSE
       }
-      if(data_type == "language"){
+      if (data_type == "language") {
          element_type <- "select"
          val <- eval(val)
          body$multiple <- TRUE
@@ -89,7 +89,7 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
       element_af <- after_formals[[name_arg]]
       ui_arg <- ui_args[[name_arg]]
 
-      if(element_af$element_type == "select") {
+      if (element_af$element_type == "select") {
          checkmate::check_subset(names(ui_arg), choices = c("label", "multiple", "choices", "limit_to", "dataset")) # all allowed further specifications that can be set for a selectInput
          def_val <- element_af$default_value
 
@@ -97,7 +97,7 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
          df_sources <- list()
          for (df_name in names(datasets)) {
             current_df <- datasets[[df_name]]
-            if(all(def_val %in% names(current_df))) {
+            if (all(def_val %in% names(current_df))) {
                datatypes <- vapply(current_df[def_val], function(col) {
                   classes <- class(col)
                   class <- setdiff(classes, "ordered")
@@ -132,10 +132,10 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
          is_column_selection <- ifelse(length(df_sources), TRUE, FALSE)
          # checking if the default value occurs as levels in a factor column
          col_sources <- list()
-         for(df_name in names(datasets)) {
+         for (df_name in names(datasets)) {
             current_df <- datasets[[df_name]]
             factor_names <- names(current_df)[sapply(current_df, function(col) is.factor(col))] # because by definition earlier, if the default_value supplied in the app creator function is of type character, then select Input will be created.
-            for(col_name in factor_names) {
+            for (col_name in factor_names) {
                if (all(def_val %in% unique(current_df[[col_name]]))) {
                   elem <- list()
                   elem$col_name <- col_name
@@ -175,10 +175,10 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
             rule$reactive_sources$dataset <- source_df_name
             rule$datatype_for_col <- datatype
             rule$static_sources <- NULL
-            element_af$body$label <- paste0("Choose ", datatype," column out of the dataset ", source_df_name, " for ", name_arg, ":")
+            element_af$body$label <- paste0("Choose ", datatype, " column out of the dataset ", source_df_name, " for ", name_arg, ":")
 
          } else { # so explicitly specified choices
-            element_af$body$label <- paste0("Choose option for " , name_arg)
+            element_af$body$label <- paste0("Choose option for ", name_arg)
          }
          element_af$rules <- list(rule)
 
@@ -202,7 +202,7 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
                   datatype <- element_af$rules[[1]]$datatype_for_col
                   df_name <- element_af$rules[[1]]$reactive_sources$dataset
                   df <- datasets[[df_name]]
-                  lapply(ui_arg$limit_to, function(col) checkmate::assert_true(class(df[[col]]) == datatype) ) # asserting that all limit_to columns are of the same datatype as the default_value(s)
+                  lapply(ui_arg$limit_to, function(col) checkmate::assert_true(class(df[[col]]) == datatype)) # asserting that all limit_to columns are of the same datatype as the default_value(s)
                }
                element_af$rules[[1]]$limit_to <- ui_arg$limit_to
             }
@@ -210,7 +210,7 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
          }
       }
 
-      if(element_af$element_type == "checkbox") {
+      if (element_af$element_type == "checkbox") {
          checkmate::check_subset(names(ui_arg), choices = c("label")) # all allowed further specifiactions that can be set for a checkbox
          element_af$body$label <- paste0("Apply ", name_arg)
       }
@@ -247,7 +247,7 @@ create_ui_elements <- function(app_creator_ui, ns, restoring_values = NULL) {
 
       args_for_call <- list(inputId = ns(id), label = label)
       ui_element <- NULL
-      if(type == "select") {
+      if (type == "select") {
          if (elem$choices_from_app_creator) {
             args_for_call <- c(args_for_call, list(choices = elem$body$choices, selected = val))
          } else {
@@ -278,7 +278,7 @@ assign_cosmetic_ui_ids <- function(layer_list) {
    position <- layer_list$layer_position
 
    layer_id <- paste0(type, "_", position)
-   for(element_name in names(ui_elements)) {
+   for (element_name in names(ui_elements)) {
       id <- paste0(type, "_", position, "_", element_name)
       ui_elements[[element_name]]$id <- id
    }
@@ -302,23 +302,23 @@ get_cosmetic_geom_point_ui <- function(layer_capabilities, ns) {
    lapply(names(layer_capabilities), function(type) {
       element <- layer_capabilities[[type]]
       ui_id <- element$id
-      if(!element$possible) return(NULL)
+      if (!element$possible) return(NULL)
       val <- element$value
 
-      if(type == "size") {
+      if (type == "size") {
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 2, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set point size: ", margin_left = "10px")
       }
-      if(type == "shape") {
+      if (type == "shape") {
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, value = val, min = 0, max = 25, step = 1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set point shape: ", margin_left = "10px")
       }
-      if(type == "alpha") {
+      if (type == "alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set point opacity: ", margin_left = "10px")
       }
-      if(type == "fill") {
+      if (type == "fill") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set Point fill: ", margin_left = "10px")
@@ -341,29 +341,29 @@ get_cosmetic_geom_text_ui <- function(layer_capabilities, ns) {
       element <- layer_capabilities[[type]]
 
       ui_id <- element$id
-      if(!element$possible) return(NULL)
+      if (!element$possible) return(NULL)
       val <- element$value
 
-      if(type == "size") {
+      if (type == "size") {
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 1, max = 4, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set size: ", margin_left = "10px")
       }
-      if(type == "alpha") {
+      if (type == "alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set opacity: ", margin_left = "10px")
       }
-      if(type == "vjust") {
+      if (type == "vjust") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::sliderInput(inputId = ns(ui_id), label = NULL, min = -1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set vertical position: ", margin_left = "10px")
       }
-      if(type == "hjust") {
+      if (type == "hjust") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::sliderInput(inputId = ns(ui_id), label = NULL, min = -1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set horizontal position: ", margin_left = "10px")
       }
-      if(type == "colour") {
+      if (type == "colour") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set colour: ", margin_left = "10px")
@@ -384,21 +384,21 @@ get_cosmetic_geom_bar_ui <- function(layer_capabilities, ns) {
    lapply(names(layer_capabilities), function(type) {
       element <- layer_capabilities[[type]]
 
-      if(!element$possible) return(NULL)
+      if (!element$possible) return(NULL)
 
       val <- element$value
       ui_id <- element$id
-      if(type == "fill") {
+      if (type == "fill") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set fill colour: ", margin_left = "10px")
       }
-      if(type == "alpha") {
+      if (type == "alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set opacity: ", margin_left = "10px")
       }
-      if(type == "colour") {
+      if (type == "colour") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set border colour: ", margin_left = "10px")
@@ -419,53 +419,53 @@ get_cosmetic_geom_boxplot_ui <- function(layer_capabilities, ns) {
    lapply(names(layer_capabilities), function(type) {
       element <- layer_capabilities[[type]]
 
-      if(!element$possible) return(NULL)
+      if (!element$possible) return(NULL)
       val <- element$value
 
       ui_id <- element$id
 
-      if(type == "fill") {
+      if (type == "fill") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, selectize = TRUE, width = "90px")
          ui_elem <- select_in_div(ui_element = ui_elem, label = "Set colour: ", margin_left = "10px")
       }
 
-      if(type == "alpha") {
+      if (type == "alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set opacity: ", margin_left = "10px")
       }
 
-      if(type == "linetype") {
+      if (type == "linetype") {
          possible_choices <- unique(c(val, "solid", "blank", "dashed", "dotted", "longdash")) # sp that the default value doesnt appear twice in choices.
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, selectize = TRUE, width = "105px")
          ui_elem <- select_in_div(ui_element = ui_elem, label = "Set linetype: ", margin_left = "10px")
       }
 
-      if(type == "linewidth") {
+      if (type == "linewidth") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set linewidth: ", margin_left = "10px")
       }
 
-      if(type == "staplewidth") {
+      if (type == "staplewidth") {
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 2, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set whisker cap width: ", margin_left = "10px")
       }
 
 
-      if(type == "outlier.size") {
+      if (type == "outlier.size") {
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 2, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set outlier size: ", margin_left = "10px")
       }
 
-      if(type == "outlier.colour") {
+      if (type == "outlier.colour") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <-  shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set outlier colour: ", margin_left = "10px")
       }
 
-      if(type == "outlier.alpha") {
+      if (type == "outlier.alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set outlier opacity: ", margin_left = "10px")
@@ -486,29 +486,29 @@ get_cosmetic_geom_line_ui <- function(layer_capabilities, ns) {
    lapply(names(layer_capabilities), function(type) {
       element <- layer_capabilities[[type]]
 
-      if(!element$possible) return(NULL)
+      if (!element$possible) return(NULL)
       val <- element$value
       ui_id <- element$id
 
-      if(type == "colour") {
+      if (type == "colour") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, selectize = TRUE, width = "90px")
          ui_elem <- select_in_div(ui_element = ui_elem, label = "Set line colour: ", margin_left = "10px;")
       }
 
-      if(type == "alpha") {
+      if (type == "alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set line opacity: ", margin_left = "10px;")
       }
 
-      if(type == "linetype") {
+      if (type == "linetype") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 1, max = 6, value = val, step = 1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set linetype: ", margin_left = "10px;")
       }
 
-      if(type == "linewidth") {
+      if (type == "linewidth") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set linewidth: ", margin_left = "10px;")
@@ -529,30 +529,30 @@ get_cosmetic_geom_step_ui <- function(layer_capabilities, ns) {
    lapply(names(layer_capabilities), function(type) {
       element <- layer_capabilities[[type]]
 
-      if(!element$possible) return(NULL)
+      if (!element$possible) return(NULL)
       val <- element$value
 
       ui_id <- element$id
 
-      if(type == "colour") {
+      if (type == "colour") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, selectize = TRUE, width = "90px")
          ui_elem <- select_in_div(ui_element = ui_elem, label = "Set line colour: ", margin_left = "10px;")
       }
 
-      if(type == "alpha") {
+      if (type == "alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set line opacity: ", margin_left = "10px;")
       }
 
-      if(type == "linetype") {
+      if (type == "linetype") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 1, max = 6, value = val, step = 1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set linetype: ", margin_left = "10px;")
       }
 
-      if(type == "linewidth") {
+      if (type == "linewidth") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set linewidth: ", margin_left = "10px;")
@@ -575,33 +575,33 @@ get_cosmetic_geom_col_ui <- function(layer_capabilities, ns) {
    lapply(names(layer_capabilities), function(type) {
       element <- layer_capabilities[[type]]
 
-      if(!element$possible) return(NULL)
+      if (!element$possible) return(NULL)
       val <- element$value
 
       ui_id <- element$id
-      print(paste0("VALLL: ", val))
-      if(type == "fill") {
+      #print(paste0("VALLL: ", val))
+      if (type == "fill") {
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set pie fill colour: ", margin_left = "10px")
       }
-      if(type == "alpha") {
+      if (type == "alpha") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set pie opacity: ", margin_left = "10px")
       }
-      if(type == "colour") {
+      if (type == "colour") {
          if (is.null(val) || is.na(val)) val <- NA
          possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
          ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set pie border colour: ", margin_left = "10px")
       }
-      if(type == "linetype") {
+      if (type == "linetype") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 1, max = 6, value = val, step = 1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set border linetype: ", margin_left = "10px;")
       }
-      if(type == "linewidth") {
+      if (type == "linewidth") {
          if (is.null(val) || is.na(val)) val <- 1
          ui_elem <- shiny::numericInput(inputId = ns(ui_id), label = NULL, min = 0.1, max = 1, value = val, step = 0.1, width = "65px")
          ui_elem <- ui_element_in_div(ui_element = ui_elem, label = "Set border linewidth: ", margin_left = "10px;")
@@ -775,7 +775,7 @@ create_faceting_ui_elements <- function(faceting_capabilities, module_id, old_di
    else pos_val <- old_position_value
 
    dimension_elem <- shiny::numericInput(inputId = ns("faceting_dimension_n"), label = NULL, min = 1, max = max_val, value = val, step = 1, width = "65px")
-   dimension_elem <- ui_element_in_div(ui_element = dimension_elem, label = paste("Set amount of faceting ", ui_label,": "), margin_left = "10px")
+   dimension_elem <- ui_element_in_div(ui_element = dimension_elem, label = paste("Set amount of faceting ", ui_label, ": "), margin_left = "10px")
 
    position_elem <- shiny::selectInput(inputId = ns("strip_position"), label = NULL, choices = c("top", "left", "right", "bottom"), selected = pos_val, selectize = TRUE, width = "90px")
    position_elem <- select_in_div(position_elem, label = "Facet title position: ", margin_left = "12px;", element_height = "8px")
@@ -791,18 +791,18 @@ create_faceting_ui_elements <- function(faceting_capabilities, module_id, old_di
 
    labeling_elem <- shiny::selectInput(inputId = ns("faceting_labeling"), label = NULL, choices = choices_for_labeling, selected = selected_labeling, selectize = TRUE, width = "170px")
    # putting the UI element for facet title labelling in its own div because the choice "Variable names + values is so long"
-   labeling_elem <- div(
+   labeling_elem <- shiny::div(
       style = "display: flex; align-items: center; margin-top: 0px;",
 
-      div(
-         span("How should the titles appear: "),
-         style = "margin-left: 12px;"
+      shiny::div(
+        shiny::span("How should the titles appear: "),
+        style = "margin-left: 12px;"
       ),
 
-      div(
+      shiny::div(
          style = "margin-top: 16px; margin-left: auto;",
 
-         tags$style(HTML("
+         shiny::tags$style(shiny::HTML("
       .labeling-select .selectize-input {
         height: 50px !important;
         font-size: 14px !important;
@@ -816,7 +816,7 @@ create_faceting_ui_elements <- function(faceting_capabilities, module_id, old_di
       }
     ")),
 
-         div(class = "labeling-select", labeling_elem)
+         shiny::div(class = "labeling-select", labeling_elem)
       )
    )
 
@@ -841,12 +841,12 @@ create_faceting_ui_elements <- function(faceting_capabilities, module_id, old_di
 #'
 #' @returns A styled container div.
 ui_element_in_div <- function(ui_element, label, margin_left, margin_top = "0px;", element_height = "28px") {
-   res <- div(
+   res <- shiny::div(
              style = paste("display: flex; align-items: center; margin-top: ", margin_top),
-             div(span(label), style = paste("margin-left: ", margin_left)),
-             div(style = "margin-top: 16px; margin-left: auto",
+             shiny::div(shiny::span(label), style = paste("margin-left: ", margin_left)),
+             shiny::div(style = "margin-top: 16px; margin-left: auto",
 
-                 tags$style(HTML(paste("
+                 shiny::tags$style(shiny::HTML(paste("
                     .small-input input {
                       height: ", element_height, " !important;
                       font-size: 14px !important;
@@ -854,7 +854,7 @@ ui_element_in_div <- function(ui_element, label, margin_left, margin_top = "0px;
                     }
                   "))),
 
-                 div(class = "small-input", ui_element))
+                 shiny::div(class = "small-input", ui_element))
           )
 
    return(res)
@@ -869,10 +869,10 @@ ui_element_in_div <- function(ui_element, label, margin_left, margin_top = "0px;
 #'
 #' @returns A styled container div.
 checkbox_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
-   res <- div(
+   res <- shiny::div(
       style = "display: flex; align-items: center;", #margin-top: 30px;
-      div(span(""), style = paste("margin-left: ", margin_left)),
-      div(style = paste("margin-top: ", margin_top, " margin-left: auto"), ui_element)
+      shiny::div(shiny::span(""), style = paste("margin-left: ", margin_left)),
+      shiny::div(style = paste("margin-top: ", margin_top, " margin-left: auto"), ui_element)
    )
    return(res)
 }
@@ -887,10 +887,10 @@ checkbox_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
 #'
 #' @returns A styled container div.
 slider_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
-   res <- div(
+   res <- shiny::div(
       style = "display: flex; align-items: center;", #margin-top: 30px;
-      div(span(""), style = paste("margin-left: ", margin_left)),
-      div(style = paste("margin-top: ", margin_top, " margin-right: auto; width : 295px"), ui_element)
+      shiny::div(shiny::span(""), style = paste("margin-left: ", margin_left)),
+      shiny::div(style = paste("margin-top: ", margin_top, " margin-right: auto; width : 295px"), ui_element)
    )
    return(res)
 }
@@ -906,12 +906,12 @@ slider_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
 #'
 #' @returns A styled container div.
 select_in_div <- function(ui_element, label, margin_left, margin_top = "0px;", element_height = "10px") {
-   res <- div(
+   res <- shiny::div(
       style = paste("display: flex; align-items: center; margin-top: ", margin_top),
-      div(span(label), style = paste("margin-left: ", margin_left)),
-      div(style = "margin-top: 16px; margin-left: auto",
+      shiny::div(shiny::span(label), style = paste("margin-left: ", margin_left)),
+      shiny::div(style = "margin-top: 16px; margin-left: auto",
 
-          tags$style(HTML(paste("
+          shiny::tags$style(shiny::HTML(paste("
                     .small-select .selectize-input {
                       height: ", element_height, " !important;
                       font-size: 14px !important;
@@ -922,7 +922,7 @@ select_in_div <- function(ui_element, label, margin_left, margin_top = "0px;", e
                     }
                   "))),
 
-          div(class = "small-select", ui_element))
+          shiny::div(class = "small-select", ui_element))
    )
    return(res)
 }
