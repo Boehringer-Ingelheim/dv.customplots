@@ -113,7 +113,7 @@ mock_cqm_piechart <- function() {
 
 
 
-# TODO noch richtiges CQM Beispiel nachbauen anstatt mpg Daten!!
+# TODO: replace mpg example with a representative CQM example
 mock_lineplot_app <- function() {
   # Create data list for module manager
   mpg <- ggplot2::mpg

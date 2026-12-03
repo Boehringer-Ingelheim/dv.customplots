@@ -73,5 +73,7 @@ axis configuration, tooltips, and drill-down selections may be provided
 depending on the capabilities of the supplied plot.
 }
 \examples{
-see for example cqm_bar_chart_clean.R
+\dontrun{
+# See cqm_bar_chart_clean.R for an example.
+}
 }

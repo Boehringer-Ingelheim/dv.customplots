@@ -1,4 +1,4 @@
-# tests/testthat/test-ui-rules.R
+.R
 
 library(testthat)
 library(shiny)

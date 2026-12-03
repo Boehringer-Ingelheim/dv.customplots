@@ -127,28 +127,28 @@ get_faceting_capabilities <- function(ggplot_obj) {
 #'
 #' @returns A named list of supported layers contained in the plot.
 get_plot_layers <- function(ggplot_obj) {
-   #print("Func get_plot_layers() called.")
-   layers_list <- list(geom_point = list(),
-                       geom_bar = list(),
-                       geom_col = list(),
-                       geom_boxplot = list(),
-                       geom_line = list(),
-                       geom_step = list(),
-                       geom_text = list()) # could be extended here
-   plot_layers <- ggplot_obj$layers
+  #print("Func get_plot_layers() called.")
+  layers_list <- list(geom_point = list(),
+                      geom_bar = list(),
+                      geom_col = list(),
+                      geom_boxplot = list(),
+                      geom_line = list(),
+                      geom_step = list(),
+                      geom_text = list()) # could be extended here
+  plot_layers <- ggplot_obj$layers
 
-   layer_position <- 0 # important to identify the layer when exchanging layers
-   for (layer in plot_layers) {
-      layer_position <- layer_position + 1
-      geom_class <- class(layer$geom)[1]
-      geom_name  <- tolower(sub("^Geom", "geom_", geom_class))
+  layer_position <- 0 # important to identify the layer when exchanging layers
+  for (layer in plot_layers) {
+    layer_position <- layer_position + 1
+    geom_class <- class(layer$geom)[1]
+    geom_name  <- tolower(sub("^Geom", "geom_", geom_class))
 
-      if (geom_name %in% names(layers_list)) {
-         layers_list[[geom_name]] <- c(layers_list[[geom_name]], list(list(layer = layer, name = geom_name, layer_position = layer_position)))
-      }
-   }
-   layers <- layers_list[lengths(layers_list) > 0]
-   return(layers)
+    if (geom_name %in% names(layers_list)) {
+      layers_list[[geom_name]] <- c(layers_list[[geom_name]], list(list(layer = layer, name = geom_name, layer_position = layer_position)))
+    }
+  }
+  layers <- layers_list[lengths(layers_list) > 0]
+  return(layers)
 }
 
 
@@ -167,40 +167,40 @@ get_plot_layers <- function(ggplot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_point_layer <- function(geom_layer, plot_obj) {
-   #print("Func inspect_geom_point_layer() called")
-   # the order of aesthetics in the list below determines the order of the generated UI Elements
-   res <- list(size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               shape = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               fill = list(possible = FALSE, value = NULL, layerfield = "aes_params")
-               #, colour = list(possible = FALSE, value = NULL)
-               # ...possible more options / aesthetics?
-               )
+  #print("Func inspect_geom_point_layer() called")
+  # the order of aesthetics in the list below determines the order of the generated UI Elements
+  res <- list(size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              shape = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              fill = list(possible = FALSE, value = NULL, layerfield = "aes_params")
+              #, colour = list(possible = FALSE, value = NULL)
+              # ...possible more options / aesthetics?
+  )
 
-   layer_mapping <- geom_layer$mapping
-   plot_mapping <- plot_obj$mapping
-   mapped_aesthetics <- c()
-   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
-   }
-   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
-   }
-   mapped_aesthetics <- unique(mapped_aesthetics)
+  layer_mapping <- geom_layer$mapping
+  plot_mapping <- plot_obj$mapping
+  mapped_aesthetics <- c()
+  if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
+  }
+  if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
+  }
+  mapped_aesthetics <- unique(mapped_aesthetics)
 
-   # if an aesthetic is mapped to a dataset variable, possible should be FALSE (i.e. a cosmetic UI Element should not be generated for that aesthetic)
-   for (aes_name in names(res)) {
-      if (!aes_name %in% mapped_aesthetics) {
-         res[[aes_name]]$possible <- TRUE
-         val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]] # the get_geom_defaults() also returns the specified value by the App Creator (in case there was one specified)
-         if (is.null(val) || is.na(val)) { # if the app creator didnt specifify a value for alpha or fill. Since there is no programmatic ggplot2 default for these aesthetics (when using ggplot2::get_geom_default(geom_point))
-            if (aes_name  == "alpha") val <- 1
-            else if (aes_name == "fill") val <- "black"
-         }
-         res[[aes_name]]$value <- val
+  # if an aesthetic is mapped to a dataset variable, possible should be FALSE (i.e. a cosmetic UI Element should not be generated for that aesthetic)
+  for (aes_name in names(res)) {
+    if (!aes_name %in% mapped_aesthetics) {
+      res[[aes_name]]$possible <- TRUE
+      val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]] # the get_geom_defaults() also returns the specified value by the App Creator (in case there was one specified)
+      if (is.null(val) || is.na(val)) { # if the app creator didnt specifify a value for alpha or fill. Since there is no programmatic ggplot2 default for these aesthetics (when using ggplot2::get_geom_default(geom_point))
+        if (aes_name  == "alpha") val <- 1
+        else if (aes_name == "fill") val <- "black"
       }
-   }
-   return(res)
+      res[[aes_name]]$value <- val
+    }
+  }
+  return(res)
 }
 
 
@@ -215,34 +215,34 @@ inspect_geom_point_layer <- function(geom_layer, plot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_text_layer <- function(geom_layer, plot_obj) {
-   res <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               vjust = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               hjust = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
+  res <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              vjust = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              hjust = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
 
-   layer_mapping <- geom_layer$mapping
-   plot_mapping <- plot_obj$mapping
+  layer_mapping <- geom_layer$mapping
+  plot_mapping <- plot_obj$mapping
 
-   mapped_aesthetics <- c()
-   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
-   }
-   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
-   }
-   mapped_aesthetics <- unique(mapped_aesthetics)
-   for (aes_name in names(res)) {
-      if (!aes_name %in% mapped_aesthetics) {
-         res[[aes_name]]$possible <- TRUE
-         val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
-         if (is.null(val) || is.na(val)) {
-            if (aes_name  == "alpha") val <- 1
-         }
-         res[[aes_name]]$value <- val
+  mapped_aesthetics <- c()
+  if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
+  }
+  if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
+  }
+  mapped_aesthetics <- unique(mapped_aesthetics)
+  for (aes_name in names(res)) {
+    if (!aes_name %in% mapped_aesthetics) {
+      res[[aes_name]]$possible <- TRUE
+      val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
+      if (is.null(val) || is.na(val)) {
+        if (aes_name  == "alpha") val <- 1
       }
-   }
-   return(res)
+      res[[aes_name]]$value <- val
+    }
+  }
+  return(res)
 }
 
 
@@ -257,35 +257,35 @@ inspect_geom_text_layer <- function(geom_layer, plot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_bar_layer <- function(geom_layer, plot_obj) {
-   res <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
+  res <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+              colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
 
-   layer_mapping <- geom_layer$mapping
-   plot_mapping <- plot_obj$mapping
+  layer_mapping <- geom_layer$mapping
+  plot_mapping <- plot_obj$mapping
 
-   mapped_aesthetics <- c()
-   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
-   }
-   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
-   }
-   mapped_aesthetics <- unique(mapped_aesthetics)
+  mapped_aesthetics <- c()
+  if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
+  }
+  if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
+  }
+  mapped_aesthetics <- unique(mapped_aesthetics)
 
-   for (aes_name in names(res)) {
-      if (!aes_name %in% mapped_aesthetics) {
-         res[[aes_name]]$possible <- TRUE
-         val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
-         if (is.null(val) || is.na(val)) {
-            if (aes_name  == "alpha") val <- 1
-            if (aes_name == "colour") val <- "None" # will be converted into NA again in ggplot_layers reactive
-         }
-         res[[aes_name]]$value <- val
+  for (aes_name in names(res)) {
+    if (!aes_name %in% mapped_aesthetics) {
+      res[[aes_name]]$possible <- TRUE
+      val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
+      if (is.null(val) || is.na(val)) {
+        if (aes_name  == "alpha") val <- 1
+        if (aes_name == "colour") val <- "None" # will be converted into NA again in ggplot_layers reactive
       }
-   }
+      res[[aes_name]]$value <- val
+    }
+  }
 
-   return(res)
+  return(res)
 }
 
 
@@ -302,56 +302,56 @@ inspect_geom_bar_layer <- function(geom_layer, plot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_boxplot_layer <- function(geom_layer, plot_obj) {
-   # need to differentiate betweed aesthetic params and geom params here
-   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-               linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
+  # need to differentiate betweed aesthetic params and geom params here
+  res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
 
-   res_geom_params <- list(staplewidth = list(possible = FALSE, value = NULL, layerfield = "geom_params"),
-                           outlier.size = list(possible = FALSE, value = NULL, layerfield = "geom_params"),
-                           outlier.colour = list(possible = FALSE, value = NULL, layerfield = "geom_params"),
-                           outlier.alpha = list(possible = FALSE, value = NULL, layerfield = "geom_params"))
+  res_geom_params <- list(staplewidth = list(possible = FALSE, value = NULL, layerfield = "geom_params"),
+                          outlier.size = list(possible = FALSE, value = NULL, layerfield = "geom_params"),
+                          outlier.colour = list(possible = FALSE, value = NULL, layerfield = "geom_params"),
+                          outlier.alpha = list(possible = FALSE, value = NULL, layerfield = "geom_params"))
 
-   layer_mapping <- geom_layer$mapping
-   plot_mapping <- plot_obj$mapping
+  layer_mapping <- geom_layer$mapping
+  plot_mapping <- plot_obj$mapping
 
-   mapped_aesthetics <- c()
-   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
-   }
-   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
-   }
-   mapped_aesthetics <- unique(mapped_aesthetics)
+  mapped_aesthetics <- c()
+  if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
+  }
+  if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
+  }
+  mapped_aesthetics <- unique(mapped_aesthetics)
 
-   for (aes_name in names(res_aes)) {
-      if (!aes_name %in% mapped_aesthetics) {
-         res_aes[[aes_name]]$possible <- TRUE
-         val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
-         if (is.null(val) || is.na(val)) {
-            if (aes_name  == "outlier.alpha" || aes_name == "alpha") val <- 1
-         }
-         res_aes[[aes_name]]$value <- val
-      }
-   }
-
-   mapped_aes_geom_params <- c()
-   for (geom_param_name in names(res_geom_params)) {
-      if (geom_param_name %in% c("outlier.colour")) {
-         if ("colour" %in% mapped_aesthetics) next # not generating a UI element for specifiying outlier colors, if the color of the boxes is specified
-      }
-      res_geom_params[[geom_param_name]]$possible <- TRUE
-      val <- geom_layer$geom_params[[geom_param_name]]
+  for (aes_name in names(res_aes)) {
+    if (!aes_name %in% mapped_aesthetics) {
+      res_aes[[aes_name]]$possible <- TRUE
+      val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
       if (is.null(val) || is.na(val)) {
-         if (geom_param_name  == "outlier.alpha") val <- 1
-         else if (geom_param_name  == "outlier.colour") val <- "grey50"
+        if (aes_name  == "outlier.alpha" || aes_name == "alpha") val <- 1
       }
-      res_geom_params[[geom_param_name]]$value <- val
-   }
+      res_aes[[aes_name]]$value <- val
+    }
+  }
 
-   res <- c(res_aes, res_geom_params)
-   return(res)
+  mapped_aes_geom_params <- c()
+  for (geom_param_name in names(res_geom_params)) {
+    if (geom_param_name %in% c("outlier.colour")) {
+      if ("colour" %in% mapped_aesthetics) next # not generating a UI element for specifiying outlier colors, if the color of the boxes is specified
+    }
+    res_geom_params[[geom_param_name]]$possible <- TRUE
+    val <- geom_layer$geom_params[[geom_param_name]]
+    if (is.null(val) || is.na(val)) {
+      if (geom_param_name  == "outlier.alpha") val <- 1
+      else if (geom_param_name  == "outlier.colour") val <- "grey50"
+    }
+    res_geom_params[[geom_param_name]]$value <- val
+  }
+
+  res <- c(res_aes, res_geom_params)
+  return(res)
 }
 
 
@@ -368,37 +368,37 @@ inspect_geom_boxplot_layer <- function(geom_layer, plot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_line_layer <- function(geom_layer, plot_obj) {
-   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
+  res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
 
-   # could be extended here if adding geom_points to a geom_line layer to enable point based hovering
-   #res_layer <- list(add_points = list(possible = TRUE, value = FALSE, layerfield = "own_layer"))
+  # could be extended here if adding geom_points to a geom_line layer to enable point based hovering
+  #res_layer <- list(add_points = list(possible = TRUE, value = FALSE, layerfield = "own_layer"))
 
-   layer_mapping <- geom_layer$mapping
-   plot_mapping <- plot_obj$mapping
+  layer_mapping <- geom_layer$mapping
+  plot_mapping <- plot_obj$mapping
 
-   mapped_aesthetics <- c()
-   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
-   }
-   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
-   }
-   mapped_aesthetics <- unique(mapped_aesthetics)
-   for (aes_name in names(res_aes)) {
-      if (!aes_name %in% mapped_aesthetics) {
-         res_aes[[aes_name]]$possible <- TRUE
-         val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
-         if (is.null(val) || is.na(val)) {
-            if (aes_name  == "alpha") val <- 1
-         }
-         res_aes[[aes_name]]$value <- val
+  mapped_aesthetics <- c()
+  if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
+  }
+  if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
+  }
+  mapped_aesthetics <- unique(mapped_aesthetics)
+  for (aes_name in names(res_aes)) {
+    if (!aes_name %in% mapped_aesthetics) {
+      res_aes[[aes_name]]$possible <- TRUE
+      val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
+      if (is.null(val) || is.na(val)) {
+        if (aes_name  == "alpha") val <- 1
       }
-   }
+      res_aes[[aes_name]]$value <- val
+    }
+  }
 
-   return(res_aes)
+  return(res_aes)
 }
 
 
@@ -413,33 +413,33 @@ inspect_geom_line_layer <- function(geom_layer, plot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_step_layer <- function(geom_layer, plot_obj) {
-   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
+  res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
 
-   layer_mapping <- geom_layer$mapping
-   plot_mapping <- plot_obj$mapping
+  layer_mapping <- geom_layer$mapping
+  plot_mapping <- plot_obj$mapping
 
-   mapped_aesthetics <- c()
-   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
-   }
-   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
-   }
-   mapped_aesthetics <- unique(mapped_aesthetics)
-   for (aes_name in names(res_aes)) {
-      if (!aes_name %in% mapped_aesthetics) {
-         res_aes[[aes_name]]$possible <- TRUE
-         val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
-         if (is.null(val) || is.na(val)) {
-            if (aes_name  == "alpha") val <- 1
-         }
-         res_aes[[aes_name]]$value <- val
+  mapped_aesthetics <- c()
+  if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
+  }
+  if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
+  }
+  mapped_aesthetics <- unique(mapped_aesthetics)
+  for (aes_name in names(res_aes)) {
+    if (!aes_name %in% mapped_aesthetics) {
+      res_aes[[aes_name]]$possible <- TRUE
+      val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
+      if (is.null(val) || is.na(val)) {
+        if (aes_name  == "alpha") val <- 1
       }
-   }
-   return(res_aes)
+      res_aes[[aes_name]]$value <- val
+    }
+  }
+  return(res_aes)
 }
 
 
@@ -453,51 +453,51 @@ inspect_geom_step_layer <- function(geom_layer, plot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_col_layer <- function(geom_layer, plot_obj) {
-   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
-                   linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"), # macht auch nur Sinn wenn color benutzt wird (und AUCH nicht fill)
-                   colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
+  res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
+                  linewidth = list(possible = FALSE, value = NULL, layerfield = "aes_params"), # macht auch nur Sinn wenn color benutzt wird (und AUCH nicht fill)
+                  colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
 
 
-   layer_mapping <- geom_layer$mapping
-   plot_mapping <- plot_obj$mapping
+  layer_mapping <- geom_layer$mapping
+  plot_mapping <- plot_obj$mapping
 
-   mapped_aesthetics <- c()
-   if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
-   }
-   if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
-      mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
-   }
-   mapped_aesthetics <- unique(mapped_aesthetics)
+  mapped_aesthetics <- c()
+  if (!(is.null(layer_mapping) || length(layer_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(layer_mapping))
+  }
+  if (!(is.null(plot_mapping) || length(plot_mapping) < 1)) {
+    mapped_aesthetics <- c(mapped_aesthetics, names(plot_mapping))
+  }
+  mapped_aesthetics <- unique(mapped_aesthetics)
 
-   colour_na <- FALSE
-   for (aes_name in names(res_aes)) {
-      if (!aes_name %in% mapped_aesthetics) {
-         res_aes[[aes_name]]$possible <- TRUE
-         val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
-         if (is.null(val) || is.na(val)) {
-            if (aes_name  == "alpha") val <- 1
-            else if (aes_name == "colour") {
-               val <- "grey50"
-               colour_na <- TRUE
-               res_aes[[aes_name]]$possible <- FALSE
-            }
-         }
-         res_aes[[aes_name]]$value <- val
+  colour_na <- FALSE
+  for (aes_name in names(res_aes)) {
+    if (!aes_name %in% mapped_aesthetics) {
+      res_aes[[aes_name]]$possible <- TRUE
+      val <- ggplot2::get_geom_defaults(geom_layer)[[aes_name]]
+      if (is.null(val) || is.na(val)) {
+        if (aes_name  == "alpha") val <- 1
+        else if (aes_name == "colour") {
+          val <- "grey50"
+          colour_na <- TRUE
+          res_aes[[aes_name]]$possible <- FALSE
+        }
       }
-   }
+      res_aes[[aes_name]]$value <- val
+    }
+  }
 
 
-   # If no outline colour is available or configurable, disable linetype and linewidth as well, since they would have no visible effect.
-   # This also preserves borderless pie charts
-   if (!res_aes[["colour"]]$possible || colour_na) {
-      res_aes[["linetype"]]$possible <- FALSE
-      res_aes[["linewidth"]]$possible <- FALSE
-   }
+  # If no outline colour is available or configurable, disable linetype and linewidth as well, since they would have no visible effect.
+  # This also preserves borderless pie charts
+  if (!res_aes[["colour"]]$possible || colour_na) {
+    res_aes[["linetype"]]$possible <- FALSE
+    res_aes[["linewidth"]]$possible <- FALSE
+  }
 
-   return(res_aes)
+  return(res_aes)
 }
 
 
@@ -511,11 +511,11 @@ inspect_geom_col_layer <- function(geom_layer, plot_obj) {
 #'
 #' @returns A List with all value fields removed.
 remove_value_field <- function(x) {
-   if (is.list(x)) {
-      x$value <- NULL
-      x[] <- lapply(x, remove_value_field)
-   }
-   x
+  if (is.list(x)) {
+    x$value <- NULL
+    x[] <- lapply(x, remove_value_field)
+  }
+  x
 }
 
 
@@ -527,29 +527,29 @@ remove_value_field <- function(x) {
 #'
 #' @returns A list of unchanged layers, grouped by geom.
 find_unchanged_layers <- function(before, after) {
-   res <- list()
-   common_geoms <- intersect(names(before), names(after))
-   for (geom in common_geoms) {
-      before_layers <- before[[geom]]
-      after_layers  <- after[[geom]]
+  res <- list()
+  common_geoms <- intersect(names(before), names(after))
+  for (geom in common_geoms) {
+    before_layers <- before[[geom]]
+    after_layers  <- after[[geom]]
 
-      for (i in seq_along(after_layers)) {
-         after_layer <- after_layers[[i]]
-         match_idx <- vapply(before_layers, function(bl) identical(bl$layer_position, after_layer$layer_position), logical(1))
+    for (i in seq_along(after_layers)) {
+      after_layer <- after_layers[[i]]
+      match_idx <- vapply(before_layers, function(bl) identical(bl$layer_position, after_layer$layer_position), logical(1))
 
-         if (!any(match_idx)) next
+      if (!any(match_idx)) next
 
-         before_layer <- before_layers[[which(match_idx)[1]]]
+      before_layer <- before_layers[[which(match_idx)[1]]]
 
-         before_clean <- remove_value_field(before_layer)
-         after_clean  <- remove_value_field(after_layer)
+      before_clean <- remove_value_field(before_layer)
+      after_clean  <- remove_value_field(after_layer)
 
-         if (identical(before_clean, after_clean)) {
-            res[[geom]] <- c(res[[geom]], list(before_layer))
-         }
+      if (identical(before_clean, after_clean)) {
+        res[[geom]] <- c(res[[geom]], list(before_layer))
       }
-   }
-   return(res)
+    }
+  }
+  return(res)
 }
 
 
@@ -562,22 +562,22 @@ find_unchanged_layers <- function(before, after) {
 #'
 #' @returns A updated capability list containing the new available capabilites.
 replace_layers_by_position <- function(capabilities, replacement_layers) {
-   for (geom in intersect(names(capabilities), names(replacement_layers))) {
-      cap_layers <- capabilities[[geom]]
-      rep_layers <- replacement_layers[[geom]]
+  for (geom in intersect(names(capabilities), names(replacement_layers))) {
+    cap_layers <- capabilities[[geom]]
+    rep_layers <- replacement_layers[[geom]]
 
-      for (i in seq_along(rep_layers)) {
-         rep_layer <- rep_layers[[i]]
+    for (i in seq_along(rep_layers)) {
+      rep_layer <- rep_layers[[i]]
 
-         match_idx <- vapply(cap_layers, function(cl) identical(cl$layer_position, rep_layer$layer_position), logical(1))
+      match_idx <- vapply(cap_layers, function(cl) identical(cl$layer_position, rep_layer$layer_position), logical(1))
 
-         if (any(match_idx)) cap_layers[[which(match_idx)[1]]] <- rep_layer
-      }
+      if (any(match_idx)) cap_layers[[which(match_idx)[1]]] <- rep_layer
+    }
 
-      capabilities[[geom]] <- cap_layers
-   }
+    capabilities[[geom]] <- cap_layers
+  }
 
-   return(capabilities)
+  return(capabilities)
 }
 
 
@@ -589,17 +589,17 @@ replace_layers_by_position <- function(capabilities, replacement_layers) {
 #'
 #' @returns TRUE if at least one GeomBoxplot has outliers = FALSE.
 has_boxplot_without_outliers <- function(ggplot_obj) {
-   any(vapply(
-      ggplot_obj$layers,
-      function(layer) {
-         if (!inherits(layer$geom, "GeomBoxplot")) {
-            return(FALSE)
-         }
+  any(vapply(
+    ggplot_obj$layers,
+    function(layer) {
+      if (!inherits(layer$geom, "GeomBoxplot")) {
+        return(FALSE)
+      }
 
-         isFALSE(layer$geom_params$outliers)
-      },
-      logical(1)
-   ))
+      isFALSE(layer$geom_params$outliers)
+    },
+    logical(1)
+  ))
 }
 
 
@@ -607,11 +607,11 @@ has_boxplot_without_outliers <- function(ggplot_obj) {
 # Function to calculate  readavle tick intervals for the continous plot axes
 # Used for the UI elements to specifiy tick intervals
 nice_step <- function(x) {
-   if (!is.finite(x) || x <= 0) return(NA_real_)
-   p <- 10^floor(log10(x))
-   r <- x / p
-   if (r <= 1) 1 * p
-   else if (r <= 2) 2 * p
-   else if (r <= 5) 5 * p
-   else 10 * p
+  if (!is.finite(x) || x <= 0) return(NA_real_)
+  p <- 10^floor(log10(x))
+  r <- x / p
+  if (r <= 1) 1 * p
+  else if (r <= 2) 2 * p
+  else if (r <= 5) 5 * p
+  else 10 * p
 }

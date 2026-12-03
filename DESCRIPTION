@@ -1,13 +1,12 @@
 Package: dv.customplots
 Type: Package
 Title: A generic DaVinci module for integrating diverse CQM visualization use cases
-Version: 0.1.0
+Version: 0.0.0-9000
 Authors@R: 
     c(person("Boehringer-Ingelheim Pharma GmbH & Co.KG", role = c("cph", "fnd")),
       person(given = "Tom",
              family = "Fiederer",
-             role = c("aut"),
-             email =  ""),
+             role = c("aut")),
       person(given = "Methodios",
              family = "Typou",
              role = c("aut", "cre"),
@@ -15,23 +14,25 @@ Authors@R:
   )
 Description: More about what it does (maybe more than one line).
     Continuation lines should be indented.
-License: What license is it under?
+License: Apache License (>= 2)
 Encoding: UTF-8
 LazyData: true
+URL: https://github.com/Boehringer-Ingelheim/dv.customplots, URL: https://boehringer-ingelheim.github.io/dv.customplots/
 Roxygen: list(markdown = TRUE)
 Suggests:
    pharmaverseadam,
-   pharmaversesdtm
+   pharmaversesdtm,
    shinytest2,
-   testthat (>= 3.0.0)
+   testthat (>= 3.0.0),
+   dv.manager (>= 3.1.0),
    knitr,
    rmarkdown,
    DT,
-   devtools  
+   devtools
 Config/testthat/edition: 3
 Config/testthat/parallel: false
 Imports: 
-   ggplot2, 
+   ggplot2,
    dplyr,
    ggiraph,
    shiny,
@@ -39,13 +40,13 @@ Imports:
    checkmate,
    dv.papo,
    safetyData,
-   dv.manager (>= 3.1.0),
    plotly,
    rlang,
    scales,
    systemfonts,
    shinyWidgets,
-   tidyr
+   tidyr,
+   tidyselect
 Depends: R (>= 4.1.0)
 VignetteBuilder: knitr
 Remotes: Boehringer-Ingelheim/dv.manager
