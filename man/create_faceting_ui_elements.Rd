@@ -29,3 +29,4 @@ A named list with UI elements for the faceting dimension (ncol or nrow), title p
 \description{
 Function for creating faceting cosmetic UI elements
 }
+\keyword{internal}

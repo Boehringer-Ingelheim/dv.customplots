@@ -4,6 +4,7 @@
 #' @param ggplot_obj [ggplot] A ggplot2 plot to inspect.
 #'
 #' @returns A list with "layer_capabilities" (list by geom type) and "faceting_capabilities".
+#' @keywords internal
 get_plot_capabilities <- function(ggplot_obj) {
   layers <- get_plot_layers(ggplot_obj = ggplot_obj)
 
@@ -43,6 +44,7 @@ get_plot_capabilities <- function(ggplot_obj) {
 #' @param ggplot_obj [ggplot] A ggplot2 plot to inspect.
 #'
 #' @returns A named list including "active", "used_dimensions", "n_dimension_val", "free_x", "free_y", "vars", "amount_panels", "strip_pos", "choices_for_labeling", "used_labeling"
+#' @keywords internal
 get_faceting_capabilities <- function(ggplot_obj) {
   faceting_active <- FALSE
   used_dimension <- NULL
@@ -125,6 +127,7 @@ get_faceting_capabilities <- function(ggplot_obj) {
 #' @param ggplot_obj [ggplot] A ggplot2 plot object.
 #'
 #' @returns A named list of supported layers contained in the plot.
+#' @keywords internal
 get_plot_layers <- function(ggplot_obj) {
   layers_list <- list(geom_point = list(),
                       geom_bar = list(),
@@ -164,6 +167,7 @@ get_plot_layers <- function(ggplot_obj) {
 #' each list element itself is a named list with the values "possible" to determine if a cosmetic UI Element should be generated for that element;
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
+#' @keywords internal
 inspect_geom_point_layer <- function(geom_layer, plot_obj) {
   # the order of aesthetics in the list below determines the order of the generated UI Elements
   res <- list(size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -210,6 +214,7 @@ inspect_geom_point_layer <- function(geom_layer, plot_obj) {
 #' each list element itself is a named list with the values "possible" to determine if a cosmetic UI Element should be generated for that element;
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
+#' @keywords internal
 inspect_geom_text_layer <- function(geom_layer, plot_obj) {
   res <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
               size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -252,6 +257,7 @@ inspect_geom_text_layer <- function(geom_layer, plot_obj) {
 #' each list element itself is a named list with the values "possible" to determine if a cosmetic UI Element should be generated for that element;
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
+#' @keywords internal
 inspect_geom_bar_layer <- function(geom_layer, plot_obj) {
   res <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
               fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -297,6 +303,7 @@ inspect_geom_bar_layer <- function(geom_layer, plot_obj) {
 #' each list element itself is a named list with the values "possible" to determine if a cosmetic UI Element should be generated for that element;
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
+#' @keywords internal
 inspect_geom_boxplot_layer <- function(geom_layer, plot_obj) {
   # need to differentiate betweed aesthetic params and geom params here
   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -363,6 +370,7 @@ inspect_geom_boxplot_layer <- function(geom_layer, plot_obj) {
 #' each list element itself is a named list with the values "possible" to determine if a cosmetic UI Element should be generated for that element;
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
+#' @keywords internal
 inspect_geom_line_layer <- function(geom_layer, plot_obj) {
   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
                   linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -407,6 +415,7 @@ inspect_geom_line_layer <- function(geom_layer, plot_obj) {
 #' each list element itself is a named list with the values "possible" to determine if a cosmetic UI Element should be generated for that element;
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
+#' @keywords internal
 inspect_geom_step_layer <- function(geom_layer, plot_obj) {
   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
                   linetype = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -447,6 +456,7 @@ inspect_geom_step_layer <- function(geom_layer, plot_obj) {
 #' each list element itself is a named list with the values "possible" to determine if a cosmetic UI Element should be generated for that element;
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
+#' @keywords internal
 inspect_geom_col_layer <- function(geom_layer, plot_obj) {
   res_aes <- list(alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
                   fill = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
@@ -505,6 +515,7 @@ inspect_geom_col_layer <- function(geom_layer, plot_obj) {
 #' @param x [list] Plot (or Layer) Capability List
 #'
 #' @returns A List with all value fields removed.
+#' @keywords internal
 remove_value_field <- function(x) {
   if (is.list(x)) {
     x$value <- NULL
@@ -521,6 +532,7 @@ remove_value_field <- function(x) {
 #' @param after [list] Current capability list.
 #'
 #' @returns A list of unchanged layers, grouped by geom.
+#' @keywords internal
 find_unchanged_layers <- function(before, after) {
   res <- list()
   common_geoms <- intersect(names(before), names(after))
@@ -556,6 +568,7 @@ find_unchanged_layers <- function(before, after) {
 #' @param replacement_layers [list] Replacement layers grouped by geom types.
 #'
 #' @returns A updated capability list containing the new available capabilites.
+#' @keywords internal
 replace_layers_by_position <- function(capabilities, replacement_layers) {
   for (geom in intersect(names(capabilities), names(replacement_layers))) {
     cap_layers <- capabilities[[geom]]
@@ -583,6 +596,7 @@ replace_layers_by_position <- function(capabilities, replacement_layers) {
 #' @param ggplot_obj [ggplot] A ggplot2 plot object.
 #'
 #' @returns TRUE if at least one GeomBoxplot has outliers = FALSE.
+#' @keywords internal
 has_boxplot_without_outliers <- function(ggplot_obj) {
   any(vapply(
     ggplot_obj$layers,

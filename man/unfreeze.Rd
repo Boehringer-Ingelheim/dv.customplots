@@ -15,3 +15,4 @@ unfreeze(id)
 \description{
 Re-enables a UI input.
 }
+\keyword{internal}

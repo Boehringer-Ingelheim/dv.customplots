@@ -9,6 +9,7 @@
 #' @param input `[list]` current Shiny input list
 #'
 #' @returns A logical value. TRUE when an update was applied, otherwise FALSE
+#' @keywords internal
 update_ui_element <- function(session, id, type, value = NULL, choices = NULL, input) {
   if (type == "checkbox") {
     shiny::updateCheckboxInput(session = session, inputId = id, value = value)
@@ -40,6 +41,7 @@ update_ui_element <- function(session, id, type, value = NULL, choices = NULL, i
 #'
 #' @returns A list of configuration for app creator inputs, including ui_id, default_value, element_type, body, and rules
 #' @export
+#' @keywords developers
 get_app_creator_ui <- function(plot_function, ui_args, datasets) {
   app_creator_ui <- list()
 
@@ -234,6 +236,7 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
 #' @param restoring_values `[list | NULL]` Optional values to restore previously values when bookmarking.
 #'
 #' @returns A list of items with "element" and "id" fields for rendering
+#' @keywords internal
 create_ui_elements <- function(app_creator_ui, ns, restoring_values = NULL) {
 
   ui_elements <- lapply(app_creator_ui, function(elem) {
@@ -272,6 +275,7 @@ create_ui_elements <- function(app_creator_ui, ns, restoring_values = NULL) {
 #' @param layer_list [list] layer metadata containing "elements", "layer_type" and "layer_position"
 #'
 #' @returns A list of updated layer metadata with generated "id" values for each element and "layer_id"
+#' @keywords internal
 assign_cosmetic_ui_ids <- function(layer_list) {
   ui_elements <- layer_list$elements
   type <- layer_list$layer_type
@@ -298,6 +302,7 @@ assign_cosmetic_ui_ids <- function(layer_list) {
 #' @param ns [function] The namespacing function.
 #'
 #' @returns A list of UI element definitions for available aesthetics for a geom_point layer.
+#' @keywords internal
 get_cosmetic_geom_point_ui <- function(layer_capabilities, ns) {
   lapply(names(layer_capabilities), function(type) {
     element <- layer_capabilities[[type]]
@@ -336,6 +341,7 @@ get_cosmetic_geom_point_ui <- function(layer_capabilities, ns) {
 #' @param ns [function] The namespacing function.
 #'
 #' @returns A list of UI element definitions for available aesthetics for a geom_text layer.
+#' @keywords internal
 get_cosmetic_geom_text_ui <- function(layer_capabilities, ns) {
   lapply(names(layer_capabilities), function(type) {
     element <- layer_capabilities[[type]]
@@ -380,6 +386,7 @@ get_cosmetic_geom_text_ui <- function(layer_capabilities, ns) {
 #' @param ns [function] The namespacing function.
 #'
 #' @returns A list of UI element definitions for available aesthetics for a geom_bar layer.
+#' @keywords internal
 get_cosmetic_geom_bar_ui <- function(layer_capabilities, ns) {
   lapply(names(layer_capabilities), function(type) {
     element <- layer_capabilities[[type]]
@@ -415,6 +422,7 @@ get_cosmetic_geom_bar_ui <- function(layer_capabilities, ns) {
 #' @param ns [function] The namespacing function.
 #'
 #' @returns A list of UI element definitions for available aesthetics for a geom_boxplot layer.
+#' @keywords internal
 get_cosmetic_geom_boxplot_ui <- function(layer_capabilities, ns) {
   lapply(names(layer_capabilities), function(type) {
     element <- layer_capabilities[[type]]
@@ -482,6 +490,7 @@ get_cosmetic_geom_boxplot_ui <- function(layer_capabilities, ns) {
 #' @param ns [function] The namespacing function.
 #'
 #' @returns A list of UI element definitions for available aesthetics for a geom_line layer.
+#' @keywords internal
 get_cosmetic_geom_line_ui <- function(layer_capabilities, ns) {
   lapply(names(layer_capabilities), function(type) {
     element <- layer_capabilities[[type]]
@@ -525,6 +534,7 @@ get_cosmetic_geom_line_ui <- function(layer_capabilities, ns) {
 #' @param ns [function] The namespacing function.
 #'
 #' @returns A list of UI element definitions for available aesthetics for a geom_step layer.
+#' @keywords internal
 get_cosmetic_geom_step_ui <- function(layer_capabilities, ns) {
   lapply(names(layer_capabilities), function(type) {
     element <- layer_capabilities[[type]]
@@ -571,6 +581,7 @@ get_cosmetic_geom_step_ui <- function(layer_capabilities, ns) {
 #' @param ns [function] The namespacing function.
 #'
 #' @returns A list of UI element definitions for available aesthetics for a geom_col layer.
+#' @keywords internal
 get_cosmetic_geom_col_ui <- function(layer_capabilities, ns) {
   lapply(names(layer_capabilities), function(type) {
     element <- layer_capabilities[[type]]
@@ -617,6 +628,7 @@ get_cosmetic_geom_col_ui <- function(layer_capabilities, ns) {
 #' @param columns [character] Column names to format for display
 #'
 #' @returns A named vector where labels are used to display the names for columns.
+#' @keywords internal
 get_columns_with_labels <- function(dataset, columns) {
 
   labels <- vapply(columns, function(v) {
@@ -635,6 +647,7 @@ get_columns_with_labels <- function(dataset, columns) {
 #' @param dataset [data.frame] A dataset.
 #'
 #' @returns A dataset with renamed columns, where the column names now also contain the descriptive labels. For the display in the drill-down table.
+#' @keywords internal
 rename_columns_with_labels <- function(dataset) {
 
   new_names <- vapply(names(dataset), function(col_name) {
@@ -660,6 +673,7 @@ rename_columns_with_labels <- function(dataset) {
 #' @param col `[character(1)]` Column name to format
 #'
 #' @returns A column name with label appended if available.
+#' @keywords internal
 column_with_label_for_tt <- function(dataset, col) {
   lbl <- attr(dataset[[col]], "label")
   if (is.null(lbl) || is.na(lbl) || identical(lbl, "")) {
@@ -678,6 +692,7 @@ column_with_label_for_tt <- function(dataset, col) {
 #' @param cosmetic_ui_elements [list] cosmetic UI elements used to decide whether layer position is needed.
 #'
 #' @returns The header-text for the cosmetic settings section for that layer.
+#' @keywords internal
 create_section_header <- function(layer, cosmetic_ui_elements) {
   element_layer_type <- layer$layer_type
   layer_string <- switch(
@@ -709,6 +724,7 @@ create_section_header <- function(layer, cosmetic_ui_elements) {
 #' @param module_id `[character(1)]` A unique ID string to create a namespace.
 #'
 #' @returns A flat list of cosmetic UI element structures with position and type metadata
+#' @keywords internal
 create_cosmetic_ui_elements <- function(plot_capabilities, module_id) {
 
   res <- lapply(names(plot_capabilities), function(layer_group_name) {
@@ -747,6 +763,7 @@ create_cosmetic_ui_elements <- function(plot_capabilities, module_id) {
 #' @param old_labeling_choice `[character(1) | NULL]` Previously selected labeling mode.
 #'
 #' @returns A named list with UI elements for the faceting dimension (ncol or nrow), title position and labeling.
+#' @keywords internal
 create_faceting_ui_elements <- function(faceting_capabilities, module_id, old_dim_value, old_position_value, old_labeling_choice) {
   ns <- shiny::NS(module_id)
   res <- list()
@@ -839,6 +856,7 @@ create_faceting_ui_elements <- function(faceting_capabilities, module_id, old_di
 #' @param element_height `[character(1)]` Height styling applied to the inner input.
 #'
 #' @returns A styled container div.
+#' @keywords internal
 ui_element_in_div <- function(ui_element, label, margin_left, margin_top = "0px;", element_height = "28px") {
   res <- shiny::div(
     style = paste("display: flex; align-items: center; margin-top: ", margin_top),
@@ -867,6 +885,7 @@ ui_element_in_div <- function(ui_element, label, margin_left, margin_top = "0px;
 #' @param margin_top `[character(1)]` Top margin CSS value.
 #'
 #' @returns A styled container div.
+#' @keywords internal
 checkbox_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
   res <- shiny::div(
     style = "display: flex; align-items: center;", #margin-top: 30px;
@@ -885,6 +904,7 @@ checkbox_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
 #' @param margin_top `[character(1)]` Top margin CSS value.
 #'
 #' @returns A styled container div.
+#' @keywords internal
 slider_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
   res <- shiny::div(
     style = "display: flex; align-items: center;", #margin-top: 30px;
@@ -904,6 +924,7 @@ slider_in_div <- function(ui_element, margin_left, margin_top = "20px;") {
 #' @param element_height `[character(1)]` Height styling applied to the inner input.
 #'
 #' @returns A styled container div.
+#' @keywords internal
 select_in_div <- function(ui_element, label, margin_left, margin_top = "0px;", element_height = "10px") {
   res <- shiny::div(
     style = paste("display: flex; align-items: center; margin-top: ", margin_top),

@@ -17,3 +17,4 @@ The header-text for the cosmetic settings section for that layer.
 \description{
 Function to create a section header for the Cosmetic Settings.  (header for the supported layer cosmetic settings)
 }
+\keyword{internal}

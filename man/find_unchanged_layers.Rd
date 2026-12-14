@@ -17,3 +17,4 @@ A list of unchanged layers, grouped by geom.
 \description{
 Function to find layers that have not changed regarding their capabilities.
 }
+\keyword{internal}

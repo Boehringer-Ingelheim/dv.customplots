@@ -17,3 +17,4 @@ A list that maps dataset names to character vectors of UI IDs with no remaining 
 \description{
 Function for checking if any derived UI Input element from the plot function with data derived choices has lost all of its choices
 }
+\keyword{internal}

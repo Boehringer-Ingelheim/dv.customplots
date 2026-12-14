@@ -17,3 +17,4 @@ A flat list of cosmetic UI element structures with position and type metadata
 \description{
 Function for creating layer-cosmetic UI Elements from plot capabilties
 }
+\keyword{internal}

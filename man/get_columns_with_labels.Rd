@@ -17,3 +17,4 @@ A named vector where labels are used to display the names for columns.
 \description{
 Function to get dataset columns together with their descriptive labels
 }
+\keyword{internal}

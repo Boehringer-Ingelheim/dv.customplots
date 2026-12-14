@@ -32,3 +32,4 @@ A converted ggiraph layer.
 \description{
 Function to replace a ggplot2 geom_step layer with a ggiraph geom_step_interactive layer.
 }
+\keyword{internal}

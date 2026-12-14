@@ -15,3 +15,4 @@ A named list of supported layers contained in the plot.
 \description{
 Function that takes in a ggplot2 Object and returns a named list of supported layers contained in the plot
 }
+\keyword{internal}

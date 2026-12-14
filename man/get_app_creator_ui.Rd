@@ -21,3 +21,4 @@ A list of configuration for app creator inputs, including ui_id, default_value, 
 Creates the App Creator UI configuration from the plot function's parameters, the optional ui_args and the available datasets.
 For each non-dataset parameter, the function determines the UI element type, its default value, label, and possible rules for deriving choices from data.
 }
+\keyword{developers}

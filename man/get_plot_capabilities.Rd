@@ -17,3 +17,4 @@ A list with "layer_capabilities" (list by geom type) and "faceting_capabilities"
 Function for analyzing the plot capabilities to determine which cosmetic settings should be available.
 For the plot layers and also for faceting
 }
+\keyword{internal}

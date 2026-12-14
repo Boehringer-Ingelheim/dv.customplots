@@ -17,3 +17,4 @@ A updated capability list containing the new available capabilites.
 \description{
 Function to replace layers by their "layer_position". Used to apply values from the cosmetic UI.
 }
+\keyword{internal}

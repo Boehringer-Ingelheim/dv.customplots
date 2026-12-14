@@ -15,3 +15,4 @@ A named list including "active", "used_dimensions", "n_dimension_val", "free_x",
 \description{
 Function for analyizing faceting capabilities.
 }
+\keyword{internal}

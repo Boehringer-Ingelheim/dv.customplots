@@ -32,3 +32,4 @@ A converted ggiraph layer.
 \description{
 Function to replace a ggplot2 geom_point layer with a ggiraph geom_point_interactive layer.
 }
+\keyword{internal}

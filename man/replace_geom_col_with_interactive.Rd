@@ -32,3 +32,4 @@ A converted ggiraph layer.
 \description{
 Function to replace a ggplot2 geom_col layer with a ggiraph geom_col_interactive layer.
 }
+\keyword{internal}

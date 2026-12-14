@@ -17,3 +17,4 @@ A list of UI element definitions for available aesthetics for a geom_line layer.
 \description{
 Function for creating the cosmetic UI Elements for a geom_line  layer based on its capabilities
 }
+\keyword{internal}

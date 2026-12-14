@@ -38,3 +38,4 @@ element's value, or \code{FALSE} otherwise.
 Function to execute a rule. It depends on the rule type. Right now used for checking if a value became invalid and to update value of the UI element and its choices.
 Optionally, it notifies the user if a previously selected is not valid anymore.
 }
+\keyword{internal}

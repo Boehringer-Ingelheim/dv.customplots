@@ -26,3 +26,4 @@ A dataset with the ad`ditional columns "tt" and "dataid"
 \description{
 Function to create the tooltip column ("tt") and the data_id column ("dataid")
 }
+\keyword{internal}

@@ -3,6 +3,7 @@
 #' @param dataset_list [list] the dataset_list provided by the dv.manager
 #'
 #' @returns triggers a Shiny validation error when any dataset is empty
+#' @keywords internal
 validate_df_rows <- function(dataset_list) {
   dfs_empty <- vapply(dataset_list, function(df) nrow(df) == 0, logical(1))
 
@@ -24,6 +25,7 @@ validate_df_rows <- function(dataset_list) {
 #' @param dataset_list [list] the dataset_list provided by the dv.manager
 #'
 #' @returns A list that maps dataset names to character vectors of UI IDs with no remaining choices
+#' @keywords internal
 collect_empty_choice_elements <- function(rule_based_elements, dataset_list) {
   result <- list()
 
@@ -62,6 +64,7 @@ collect_empty_choice_elements <- function(rule_based_elements, dataset_list) {
 #' @param empty_choices [list] A list that maps dataset names to character vectors of UI IDs with no remaining choices
 #'
 #' @returns Error messages for the affected datasets and UI elements
+#' @keywords internal
 build_empty_choice_messages <- function(empty_choices) {
   vapply(names(empty_choices),
          function(dataset) {

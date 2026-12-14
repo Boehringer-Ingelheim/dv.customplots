@@ -4,6 +4,7 @@
 #' @param subjid_var `[character(1) | NULL]` Optional subject identifier variable name used for aggregation. Only used in the replace_geom_boxplot_with_interactive function.
 #'
 #' @returns `[ggplot]` A ggplot2 object where supported layers are replaced by interactive layers.
+#' @keywords internal
 substitute_with_interactive_layers <- function(ggplot_obj, subjid_var) {
   plt_build <- ggplot2::ggplot_build(ggplot_obj) # using ggplot_build() to make "computed_mapping" available
   plot_layers <- plt_build$plot$layers
@@ -51,6 +52,7 @@ substitute_with_interactive_layers <- function(ggplot_obj, subjid_var) {
 #' @param cols_for_dataid_aggregation `[character]` Colums used to build the values of the column "dataid".
 #'
 #' @returns A converted ggiraph layer.
+#' @keywords internal
 replace_geom_bar_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
   if (!inherits(ggplot_layer$geom, "GeomBar")) return(ggplot_layer)
 
@@ -98,6 +100,7 @@ replace_geom_bar_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_v
 #' @param cols_for_dataid_aggregation `[character]` Colums used to build the values of the column "dataid".
 #'
 #' @returns A converted ggiraph layer.
+#' @keywords internal
 replace_geom_col_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
   if (!inherits(ggplot_layer$geom, "GeomBar")) return(ggplot_layer)
 
@@ -145,6 +148,7 @@ replace_geom_col_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_v
 #' @param cols_for_dataid_aggregation `[character]` Colums used to build the values of the column "dataid".
 #'
 #' @returns A converted ggiraph layer.
+#' @keywords internal
 replace_geom_point_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
   if (!inherits(ggplot_layer$geom, "GeomPoint")) return(ggplot_layer)
 
@@ -187,6 +191,7 @@ replace_geom_point_with_interactive <- function(ggplot_layer, ggplot_obj, subjid
 #' @param cols_for_dataid_aggregation `[character]` Colums used to build the values of the column "dataid".
 #'
 #' @returns A converted ggiraph layer.
+#' @keywords internal
 replace_geom_line_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
   if (!inherits(ggplot_layer$geom, "GeomLine")) return(ggplot_layer)
 
@@ -230,6 +235,7 @@ replace_geom_line_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_
 #' @param cols_for_dataid_aggregation `[character]` Colums used to build the values of the column "dataid".
 #'
 #' @returns A converted ggiraph layer.
+#' @keywords internal
 replace_geom_step_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
   if (!inherits(ggplot_layer$geom, "GeomStep")) return(ggplot_layer)
 
@@ -277,6 +283,7 @@ replace_geom_step_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_
 #' @param cols_for_dataid_aggregation `[character]` Colums used to build the values of the column "dataid".
 #'
 #' @returns A converted ggiraph layer.
+#' @keywords internal
 replace_geom_boxplot_with_interactive <- function(ggplot_layer, ggplot_obj, subjid_var, layer_position, cols_for_tt_aggregation, cols_for_dataid_aggregation) {
   if (!inherits(ggplot_layer$geom, "GeomBoxplot")) return(ggplot_layer)
 
@@ -385,6 +392,7 @@ apply_stat_for_bar_layer <- function(plot_or_layer_data, factor_cols, usubjid) {
 #' @param stat `[character]` stat used by the layer. Unused in this function.
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
+#' @keywords internal
 create_geom_bar_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid, stat) {
 
   drilldown_active <- TRUE
@@ -447,6 +455,7 @@ create_geom_bar_tt_and_dataid <- function(dataset, layer_position, aggregation_v
 #' @param aggregation_vars_dataid `[character]` Columns included in the "dataid" column.
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
+#' @keywords internal
 create_geom_col_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
   drilldown_active <- TRUE
 
@@ -496,6 +505,7 @@ create_geom_col_tt_and_dataid <- function(dataset, layer_position, aggregation_v
 #' @param aggregation_vars_dataid `[character]` Columns included in the "dataid" column.
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
+#' @keywords internal
 create_geom_point_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
   drilldown_active <- TRUE
 
@@ -544,6 +554,7 @@ create_geom_point_tt_and_dataid <- function(dataset, layer_position, aggregation
 #' @param aggregation_vars_dataid `[character]`` Columns included in the "dataid" column.
 #'
 #' @returns A dataset with the additional columns "tt" and "dataid"
+#' @keywords internal
 create_geom_line_tt_and_dataid <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
 
 
@@ -585,6 +596,7 @@ create_geom_line_tt_and_dataid <- function(dataset, layer_position, aggregation_
 #' @param aggregation_vars_dataid `[character]` Columns included in the "dataid" column.
 #'
 #' @returns A dataset with the ad`ditional columns "tt" and "dataid"
+#' @keywords internal
 create_geom_boxplot_dataid  <- function(dataset, layer_position, aggregation_vars_tt, aggregation_vars_dataid) {
 
   drilldown_active <- TRUE
@@ -623,6 +635,7 @@ create_geom_boxplot_dataid  <- function(dataset, layer_position, aggregation_var
 #' @param data_id `[character(1)]` A value out of the dataid column used for ggiraph selection.
 #'
 #' @returns A integer containing the layer position of the selected dataid in the plot object.
+#' @keywords internal
 extract_layer_pos <- function(data_id) {
   match <- regexpr("LAYER_POS=([0-9]+)", data_id)
   value <- regmatches(data_id, match)
@@ -648,6 +661,7 @@ get_layer_geom_name <- function(layer) {
 #' @param subjid_var `[character(1)]` The subject identifier variable. Used for geom_point layers.
 #'
 #' @returns A named list with the elements for_dataid and for_tt which both have a character vector as values that contain the aggregation variables of that layer that can be used for the tooltip and dataid.
+#' @keywords internal
 get_aggregation_vars_for_layer <- function(built_plot, built_layer, subjid_var = NULL) {
   geom_name <- get_layer_geom_name(built_layer)
 

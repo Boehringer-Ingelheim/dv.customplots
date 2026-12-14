@@ -4,6 +4,7 @@
 #'
 #' @returns A list with the elements "dependency_by_target" (named list target -> sources)
 #' and dependency_by_source (named list source -> targets)
+#' @keywords internal
 get_ui_dependencies <- function(app_creator_ui) {
   dependency_by_target <- list()
   for (element in app_creator_ui) {
@@ -50,6 +51,7 @@ get_ui_dependencies <- function(app_creator_ui) {
 #'
 #' @returns A single logical value: `TRUE` if any applicable rule changes the UI element's value, or `FALSE` otherwise.
 #' @export
+#' @keywords developers
 evaluate_rules_for <- function(element, session, reactive_inputs, default_value, apply_updates) {
   id <- element$ui_id
   target_type <- element$element_type
@@ -85,6 +87,7 @@ evaluate_rules_for <- function(element, session, reactive_inputs, default_value,
 #' @param datasets [list] The v_dataset_list reactive.
 #'
 #' @returns [character] Vector of choices
+#' @keywords internal
 get_choices_for <- function(element, datasets) {
   id <- element$ui_id
   all_rules <- element$rules
@@ -119,6 +122,7 @@ get_choices_for <- function(element, datasets) {
 #' @param reason `[character(1)]` not used.
 #'
 #' @returns [NULL]
+#' @keywords internal
 freeze_with_reason <- function(id, reason) {
   shinyjs::disable(id)
   # not working because of the other tooltips "Calculation settings" and "cosmetic settings" i think.
@@ -135,6 +139,7 @@ freeze_with_reason <- function(id, reason) {
 #' @param id `[character(1)]` Input ID to enable.
 #'
 #' @returns [NULL]
+#' @keywords internal
 unfreeze <- function(id) {
   # reactive input
   shinyjs::enable(id)
@@ -161,6 +166,7 @@ unfreeze <- function(id) {
 #'
 #' @returns A single logical value: `TRUE` if the rule changed the target
 #'   element's value, or `FALSE` otherwise.
+#' @keywords internal
 check_rule <- function(target_id, rule, target_type, default_value, session, reactive_inputs, apply_updates) {
   dataset_list <- reactive_inputs$datasets
   server_input <- reactive_inputs$server_input

@@ -77,3 +77,4 @@ depending on the capabilities of the supplied plot.
 # See cqm_bar_chart_clean.R for an example.
 }
 }
+\keyword{main}

@@ -17,3 +17,4 @@ A column name with label appended if available.
 \description{
 Function for creating the part in the tooltips that shows the variable together with its descriptive column label
 }
+\keyword{internal}

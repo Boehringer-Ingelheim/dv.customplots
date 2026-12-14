@@ -15,3 +15,4 @@ A dataset with renamed columns, where the column names now also contain the desc
 \description{
 Function to rename dataset columns together with their descriptive labels to also show them in the drilldown table
 }
+\keyword{internal}

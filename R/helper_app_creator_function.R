@@ -7,6 +7,7 @@
 #' @param static_input static input defaults (defaults from the plot function parameters) for the initial creation of the plot object when the UI elements don't exist yet.
 #'
 #' @returns A list of arguments ready to be passed to the plot function using `do.call()`.
+#' @keywords internal
 prepare_args <- function(fun, args_datasets, reactive_input = NULL, static_input = NULL) {
   formal_args <- formals(fun)
   ui_element_args <- formal_args[!names(formal_args) %in% names(args_datasets)]
@@ -43,6 +44,7 @@ prepare_args <- function(fun, args_datasets, reactive_input = NULL, static_input
 #' @param module_id `[character(1)]` A unique ID string to create a namespace.
 #'
 #' @returns list of shiny UI outputs or `NULL` if no elements are provided
+#' @keywords internal
 add_app_creator_ui <- function(app_creator_elements, module_id) {
   ns <- shiny::NS(module_id)
   if (is.null(app_creator_elements) || length(app_creator_elements) == 0) {

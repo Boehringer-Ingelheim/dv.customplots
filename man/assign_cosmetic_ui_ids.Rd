@@ -15,3 +15,4 @@ A list of updated layer metadata with generated "id" values for each element and
 \description{
 Purpose is to assing shiny UI ids (not namespaced yet) dynamically based on the type of geom in this layer and also the layer position based.
 }
+\keyword{internal}

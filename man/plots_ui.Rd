@@ -17,3 +17,4 @@ A shiny UI.
 \description{
 Create mod_plots ui.
 }
+\keyword{developers}

@@ -5,6 +5,7 @@
 #'
 #' @returns A shiny UI.
 #' @export
+#' @keywords developers
 plots_ui <- function(module_id, app_creator_elements) {
   checkmate::assert_string(module_id, min.chars = 1)
   ns <- shiny::NS(module_id)
@@ -156,6 +157,7 @@ plots_ui <- function(module_id, app_creator_elements) {
 #' @inheritParams mod_plots
 #' @returns The clicked subject_id if applicable.
 #' @export
+#' @keywords developers
 plots_server <- function(module_id,
                          subjid_var,
                          dataset_list,
@@ -1644,6 +1646,7 @@ plots_server <- function(module_id,
 #' \dontrun{
 #' # See cqm_bar_chart_clean.R for an example.
 #' }
+#' @keywords main
 mod_plots <- function(module_id,
                       subjid_var = "USUBJID",
                       plot_function,

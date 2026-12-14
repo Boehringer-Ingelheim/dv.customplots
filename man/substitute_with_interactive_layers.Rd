@@ -17,3 +17,4 @@ substitute_with_interactive_layers(ggplot_obj, subjid_var)
 \description{
 Function that replaces ggplot2 layers with the corresponding ggiraph interactive layers (only for layers that are supported by the module)
 }
+\keyword{internal}

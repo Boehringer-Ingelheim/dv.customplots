@@ -17,3 +17,4 @@ A List with all value fields removed.
 Function to remove the value field from capability list. Used to only compare if the actual capabilities have changed and not the values.
 Because if also the values were considered, this would cause every reexecution of the plot function to reset cosmetic UI values
 }
+\keyword{internal}

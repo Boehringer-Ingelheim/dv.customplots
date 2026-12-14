@@ -17,3 +17,4 @@ freeze_with_reason(id, reason)
 \description{
 Disables a UI input.
 }
+\keyword{internal}

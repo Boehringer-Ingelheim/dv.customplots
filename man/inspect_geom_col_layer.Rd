@@ -20,3 +20,4 @@ layerfield to indicate if this list element correspond to an aesthetic (for geom
 \description{
 Function for inspecting a geom_col layer to determine which cosmetic settings should be available for that layer.
 }
+\keyword{internal}

@@ -27,3 +27,4 @@ A logical value. TRUE when an update was applied, otherwise FALSE
 Function for updating App Creator UI Elements. Returns a logical value but this is deprecated,
 the returned value is not used anymore.
 }
+\keyword{internal}

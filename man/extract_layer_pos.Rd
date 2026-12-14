@@ -15,3 +15,4 @@ A integer containing the layer position of the selected dataid in the plot objec
 \description{
 Function to extract the layer position in the plot object from the "dataid"
 }
+\keyword{internal}

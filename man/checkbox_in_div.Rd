@@ -19,3 +19,4 @@ A styled container div.
 \description{
 Styling function to make the UI Sections look more appealing
 }
+\keyword{internal}

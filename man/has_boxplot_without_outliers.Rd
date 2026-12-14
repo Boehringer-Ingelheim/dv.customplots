@@ -19,3 +19,4 @@ Function to inspect if a ggplot2 plot contains at least one geom_boxplot layer w
 This is problematic because the outliers are not visible anymore but still contained in the layer data used for the drill-down datatable.
 An informative notification will pop up if this is the case.
 }
+\keyword{internal}
