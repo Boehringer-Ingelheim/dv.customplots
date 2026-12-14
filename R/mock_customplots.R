@@ -66,7 +66,7 @@ mock_cqm_lineplot <- function() {
 
 mock_cqm_piechart <- function() {
 
-  # # loading dummy data and preparation
+  # loading dummy data and preparation
   dm <- pharmaversesdtm::dm
   ae <- pharmaversesdtm::ae
 
@@ -113,54 +113,57 @@ mock_cqm_piechart <- function() {
 
 
 
-# TODO: replace mpg example with a representative CQM example
+
+
+
 mock_lineplot_app <- function() {
-  # Create data list for module manager
-  mpg <- ggplot2::mpg
-  mpg$id <- as.character(seq_len(nrow(mpg))) # adding artificial IDs for the filter key argument of dv.manager
 
-  #diamonds <- ggplot2::diamonds
-  data_list <- list("dummy" = list("mpg" = mpg))
-  #group_var <- "drv"
+  # loading dummy data and preparation
+  dm <- pharmaversesdtm::dm
+  vs <- pharmaversesdtm::vs
 
-  create_line_plot <- function(mpg = mpg, group_var = "drv") {
-    mpg_summary <- mpg |>
-      dplyr::group_by(.data$year, .data[[group_var]]) |>
-      dplyr::summarise(
-        mean_hwy = mean(.data$hwy),
-        .groups = "drop"
-      )
+  data_list <- list("dummy" = list("dm" = dm, "vs" = vs))
 
-    mock_lineplt <- ggplot2::ggplot(mpg_summary, ggplot2::aes(x = .data$year, y = .data$mean_hwy, colour = .data[[group_var]])) + #, color = .data[[group_var]] #color = .data[[group_var]]
+  create_line_plot <- function(vs = vs, dm = dm, group_var = "ARM") {
+
+    # Plot specific data preparation: mean systolic blood pressure per scheduled visit and group
+    subjects <- dm |>
+      dplyr::filter(.data$ARMCD != "Scrnfail") |>
+      dplyr::select(dplyr::all_of(c("USUBJID", group_var)))
+
+    sysbp_means <- vs |>
+      dplyr::filter(.data$VSTESTCD == "SYSBP", .data$VISITNUM %in% 1:13) |>
+      dplyr::inner_join(subjects, by = "USUBJID") |>
+      dplyr::group_by(.data$VISITNUM, .data[[group_var]]) |>
+      dplyr::summarise(mean_sysbp = mean(.data$VSSTRESN, na.rm = TRUE), .groups = "drop")
+    if (nrow(sysbp_means) == 0) return("No data available")
+
+    plot <- ggplot2::ggplot(sysbp_means,
+                            ggplot2::aes(x = .data$VISITNUM, y = .data$mean_sysbp, colour = .data[[group_var]])) +
       ggplot2::geom_line(linewidth = 0.3) +
-      #geom_point() +
       ggplot2::labs(
-        title = "Average Highway MPG by Drive Type",
-        x = "Model Year",
-        y = "Mean Highway MPG"
+        title = "Mean Systolic Blood Pressure by Visit",
+        x = "Visit Number",
+        y = "Mean Systolic Blood Pressure (mmHg)"
       ) +
       ggplot2::theme_minimal()
-
-    mock_lineplt
+    return(plot)
   }
 
+  # Module call
   plots <- mod_plots(module_id = "id_pl",
                      plot_function = create_line_plot,
-                     ui_args = list(
-                       group_var = list(label = "Choose variable for grouping: ")
-                     ), # da ja kein Plot Objekt mehr der Wrapper Funktion übergeben wird, erzeuge ich jetzt selbst den Default mit den default_args. (vielleicht kann man das aber auch irgendwie anders und eleganter lösen.)
-                     dataset_names = c("mpg"), # braucht man nur wenn man das macht, dass die Funktion auch andere zusätzliche Parameter haben darf. Ansonsten geht es auch mit formals.
-                     #data_checks_function = NULL
-  )
+                     ui_args = list(group_var = list(label = "Choose variable for grouping: ",
+                                                     limit_to = c("ARM", "SEX", "RACE", "ETHNIC"))),
+                     dataset_names = c("dm", "vs"))
 
   # Launching the DaVinci app
   dv.manager::run_app(
     data = data_list,
     module_list = list("Plots" = plots),
-    filter_dataset_name = "mpg",
-    filter_key = "id"
+    filter_dataset_name = "dm",
+    filter_key = "USUBJID"
   )
-
 }
 
 

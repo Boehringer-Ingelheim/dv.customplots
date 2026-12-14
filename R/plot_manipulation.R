@@ -5,7 +5,6 @@
 #'
 #' @returns A list with "layer_capabilities" (list by geom type) and "faceting_capabilities".
 get_plot_capabilities <- function(ggplot_obj) {
-  #print("Func plot_capabilities() called.")
   layers <- get_plot_layers(ggplot_obj = ggplot_obj)
 
   layer_capabilities <- lapply(layers, function(layer_group) { # layer group because get_plot_layers returns a list with the layers grouped after their type
@@ -127,7 +126,6 @@ get_faceting_capabilities <- function(ggplot_obj) {
 #'
 #' @returns A named list of supported layers contained in the plot.
 get_plot_layers <- function(ggplot_obj) {
-  #print("Func get_plot_layers() called.")
   layers_list <- list(geom_point = list(),
                       geom_bar = list(),
                       geom_col = list(),
@@ -167,13 +165,11 @@ get_plot_layers <- function(ggplot_obj) {
 #' value which corresponds to the contanst value speficified by the app creator. If a value wasnt specified, it corresponds to the ggplot2 default;
 #' layerfield to indicate if this list element correspond to an aesthetic (for geom_point layer every list element corresponds to aesthetic parameters but for boxplots geom params are additionaly analyzed)
 inspect_geom_point_layer <- function(geom_layer, plot_obj) {
-  #print("Func inspect_geom_point_layer() called")
   # the order of aesthetics in the list below determines the order of the generated UI Elements
   res <- list(size = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
               alpha = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
               shape = list(possible = FALSE, value = NULL, layerfield = "aes_params"),
               fill = list(possible = FALSE, value = NULL, layerfield = "aes_params")
-              #, colour = list(possible = FALSE, value = NULL)
               # ...possible more options / aesthetics?
   )
 
@@ -374,7 +370,6 @@ inspect_geom_line_layer <- function(geom_layer, plot_obj) {
                   colour = list(possible = FALSE, value = NULL, layerfield = "aes_params"))
 
   # could be extended here if adding geom_points to a geom_line layer to enable point based hovering
-  #res_layer <- list(add_points = list(possible = TRUE, value = FALSE, layerfield = "own_layer"))
 
   layer_mapping <- geom_layer$mapping
   plot_mapping <- plot_obj$mapping

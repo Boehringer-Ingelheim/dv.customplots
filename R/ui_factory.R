@@ -579,7 +579,6 @@ get_cosmetic_geom_col_ui <- function(layer_capabilities, ns) {
     val <- element$value
 
     ui_id <- element$id
-    #print(paste0("VALLL: ", val))
     if (type == "fill") {
       possible_choices <- unique(c(val, "grey", "red", "green", "blue", "brown", "black", "yellow"))
       ui_elem <- shiny::selectInput(inputId = ns(ui_id), label = NULL, choices = possible_choices, selected = val, width = "90px")

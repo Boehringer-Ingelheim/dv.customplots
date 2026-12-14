@@ -1,506 +1,179 @@
-.R
+# Small dataset and plot functions shared by the tests of this file
+test_datasets <- list(
+  dm = data.frame(
+    USUBJID = c("S1", "S2", "S3", "S4"),
+    ARM = c("A", "A", "B", "B"),
+    SEX = factor(c("F", "M", "F", "M")),
+    AGE = c(30, 40, 50, 60),
+    WEIGHT = c(70, 80, 90, 100)
+  )
+)
 
-library(testthat)
-library(shiny)
-library(shinyjs)
-library(dplyr)
+# ggplot2 plot function: y_var becomes a column selection, sex_levels a levels selection, add_points a checkbox
+ggplot_function <- function(dm = NULL, y_var = "AGE", sex_levels = c("F", "M"), add_points = FALSE) {
+  plot_data <- dm |> dplyr::filter(.data$SEX %in% sex_levels)
+  plt <- ggplot2::ggplot(plot_data, ggplot2::aes(x = .data$ARM, y = .data[[y_var]])) +
+    ggplot2::geom_col()
+  if (add_points) plt <- plt + ggplot2::geom_point()
+  plt
+}
 
-# Assume these are sourced from your app code:
-# source("R/ui_rules.R")  # get_ui_dependencies, evaluate_rules_for, get_choices_for, check_rule, etc.
+plotly_function <- function(dm = NULL, y_var = "AGE") {
+  plotly::plot_ly(dm, x = ~ARM, y = dm[[y_var]], type = "bar")
+}
 
-# -----------------------------------------------------------------------------
-# Helpers / mocks
-# -----------------------------------------------------------------------------
+# shiny::testServer() needs a server function whose first argument is called "id"
+plots_server_for_test <- function(id, ...) plots_server(module_id = id, ...)
 
-make_fake_session <- function() {
-  # Minimal mock session that accepts enable/disable and update calls without error
-  structure(
-    list(
-      input = list(),
-      allowReactive = function() NULL,
-      onFlush = function(...) NULL,
-      onEnded = function(...) NULL,
-      setInputs = function(...) NULL,
-      sendInputMessage = function(...) NULL,
-      sendCustomMessage = function(...) NULL,
-      sendInsertUI = function(...) NULL,
-      sendRemoveUI = function(...) NULL,
-      sendResponse = function(...) NULL,
-      sendWarning = function(...) NULL,
-      registerInputHandler = function(...) NULL,
-      dynamic = FALSE,
-      testing = FALSE
-    ),
-    class = "shiny.session"
+# Arguments of plots_server() shared by the tests; individual tests replace some of them
+server_args <- function(...) {
+  args <- list(
+    id = "mod",
+    subjid_var = "USUBJID",
+    dataset_list = shiny::reactive(test_datasets),
+    dataset_names = "dm",
+    plot_function = ggplot_function,
+    ui_args = list(),
+    on_sbj_click = NULL
+  )
+  utils::modifyList(args, list(...))
+}
+
+# Sets the inputs that the browser would create when the module UI is rendered
+set_initial_inputs <- function(session) {
+  session$setInputs(
+    y_var = "AGE", sex_levels = c("F", "M"), add_points = FALSE,
+    plot_height = 0.5, text_size = 6, legend_status = TRUE, legend_position = "right",
+    flip_axis = FALSE, add_labs_descriptions = TRUE, rotation_angle = 0, grid_linewidth = 0.5,
+    enable_drilldown_tt = TRUE, user_opacity = 50, user_saturation = 50
   )
 }
 
-make_reactive_inputs <- function(datasets, server_input = list()) {
-  list(
-    datasets = datasets,
-    server_input = server_input
-  )
-}
-
-make_simple_dataset <- function() {
-  # A small data.frame with mixed types for column-selection rules
-  data.frame(
-    num1 = c(1, 2, 3),
-    num2 = c(4, 5, 6),
-    char1 = c("a", "b", "c"),
-    char2 = c("x", "y", "z"),
-    stringsAsFactors = FALSE
-  )
-}
-
-make_app_creator_ui_simple <- function() {
-  # Minimal UI definition to test get_ui_dependencies
-  list(
-    list(
-      ui_id = "select_var",
-      element_type = "select",
-      rules = list(
-        list(
-          type = "prepared_column_selection",
-          reactive_sources = list(dataset = "df1"),
-          datatype_for_col = "numeric",
-          limit_to = NULL
-        )
-      )
-    ),
-    list(
-      ui_id = "select_level",
-      element_type = "select",
-      rules = list(
-        list(
-          type = "prepared_levels_selection",
-          reactive_sources = list(dataset = "df1"),
-          static_sources = list(column = "char1"),
-          limit_to = NULL
-        )
-      )
-    ),
-    list(
-      ui_id = "static_input",
-      element_type = "text",
-      rules = NULL  # no rules -> should be skipped
-    )
-  )
-}
-
-# -----------------------------------------------------------------------------
-# get_ui_dependencies
-# -----------------------------------------------------------------------------
-
-test_that("get_ui_dependencies builds dependency lists correctly", {
-  app_ui <- make_app_creator_ui_simple()
-  res <- get_ui_dependencies(app_ui)
-
-  expect_type(res, "list")
-  expect_named(res, c("dependency_by_target", "dependency_by_source"))
-
-  dep_target <- res$dependency_by_target
-  dep_source <- res$dependency_by_source
-
-  # select_var depends on df1 (from prepared_column_selection)
-  expect_true("df1" %in% dep_target[["select_var"]])
-
-  # select_level depends on df1 (from prepared_levels_selection)
-  expect_true("df1" %in% dep_target[["select_level"]])
-
-  # static_input has no rules -> should not appear in dependency_by_target
-  expect_false("static_input" %in% names(dep_target))
-
-  # Inverted mapping: df1 should point to both select_var and select_level
-  expect_true(all(c("select_var", "select_level") %in% dep_source[["df1"]]))
-})
-
-test_that("get_ui_dependencies handles empty UI", {
-  app_ui <- list()
-  res <- get_ui_dependencies(app_ui)
-
-  expect_equal(res$dependency_by_target, list())
-  expect_equal(res$dependency_by_source, list())
-})
-
-test_that("get_ui_dependencies handles UI with only elements without rules", {
-  app_ui <- list(
-    list(ui_id = "a", element_type = "text", rules = NULL),
-    list(ui_id = "b", element_type = "numeric", rules = NULL)
-  )
-  res <- get_ui_dependencies(app_ui)
-
-  expect_equal(res$dependency_by_target, list())
-  expect_equal(res$dependency_by_source, list())
-})
-
-# -----------------------------------------------------------------------------
-# get_choices_for
-# -----------------------------------------------------------------------------
-
-test_that("get_choices_for returns numeric columns for prepared_column_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  element <- list(
-    ui_id = "select_var",
-    element_type = "select",
-    rules = list(
-      list(
-        type = "prepared_column_selection",
-        reactive_sources = list(dataset = "df1"),
-        datatype_for_col = "numeric",
-        limit_to = NULL
-      )
-    )
-  )
-
-  choices <- get_choices_for(element, datasets)
-  expect_equal(choices, c("num1", "num2"))
-})
-
-test_that("get_choices_for respects limit_to for prepared_column_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  element <- list(
-    ui_id = "select_var",
-    element_type = "select",
-    rules = list(
-      list(
-        type = "prepared_column_selection",
-        reactive_sources = list(dataset = "df1"),
-        datatype_for_col = "numeric",
-        limit_to = c("num1")
-      )
-    )
-  )
-
-  choices <- get_choices_for(element, datasets)
-  expect_equal(choices, "num1")
-})
-
-test_that("get_choices_for returns unique levels for prepared_levels_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  element <- list(
-    ui_id = "select_level",
-    element_type = "select",
-    rules = list(
-      list(
-        type = "prepared_levels_selection",
-        reactive_sources = list(dataset = "df1"),
-        static_sources = list(column = "char1"),
-        limit_to = NULL
-      )
-    )
-  )
-
-  choices <- get_choices_for(element, datasets)
-  expect_equal(sort(choices), sort(c("a", "b", "c")))
-})
-
-test_that("get_choices_for respects limit_to for prepared_levels_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  element <- list(
-    ui_id = "select_level",
-    element_type = "select",
-    rules = list(
-      list(
-        type = "prepared_levels_selection",
-        reactive_sources = list(dataset = "df1"),
-        static_sources = list(column = "char1"),
-        limit_to = c("a", "x")  # only "a" exists in char1
-      )
-    )
-  )
-
-  choices <- get_choices_for(element, datasets)
-  expect_equal(choices, "a")
-})
-
-# -----------------------------------------------------------------------------
-# check_rule (prepared_levels_selection)
-# -----------------------------------------------------------------------------
-
-test_that("check_rule detects invalid value for prepared_levels_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  rule <- list(
-    type = "prepared_levels_selection",
-    reactive_sources = list(dataset = "df1"),
-    static_sources = list(column = "char1"),
-    limit_to = NULL
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_level = "z")  # "z" not in char1
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- check_rule(
-    target_id = "select_level",
-    rule = rule,
-    target_type = "select",
-    default_value = NULL,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    apply_updates = FALSE  # we just check detection, not UI updates
-  )
-
-  expect_true(changed)
-})
-
-test_that("check_rule does not flag valid value for prepared_levels_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  rule <- list(
-    type = "prepared_levels_selection",
-    reactive_sources = list(dataset = "df1"),
-    static_sources = list(column = "char1"),
-    limit_to = NULL
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_level = "a")  # valid
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- check_rule(
-    target_id = "select_level",
-    rule = rule,
-    target_type = "select",
-    default_value = NULL,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    apply_updates = FALSE
-  )
-
-  expect_false(changed)
-})
-
-test_that("check_rule handles NULL old_value for prepared_levels_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  rule <- list(
-    type = "prepared_levels_selection",
-    reactive_sources = list(dataset = "df1"),
-    static_sources = list(column = "char1"),
-    limit_to = NULL
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_level = NULL)
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- check_rule(
-    target_id = "select_level",
-    rule = rule,
-    target_type = "select",
-    default_value = NULL,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    apply_updates = FALSE
-  )
-
-  expect_true(changed)
-})
-
-test_that("check_rule respects limit_to for prepared_levels_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  rule <- list(
-    type = "prepared_levels_selection",
-    reactive_sources = list(dataset = "df1"),
-    static_sources = list(column = "char1"),
-    limit_to = c("a", "b")  # "c" is excluded
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_level = "c")  # was valid in data, but not allowed by limit_to
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- check_rule(
-    target_id = "select_level",
-    rule = rule,
-    target_type = "select",
-    default_value = NULL,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    apply_updates = FALSE
-  )
-
-  expect_true(changed)
-})
-
-# -----------------------------------------------------------------------------
-# check_rule (prepared_column_selection)
-# -----------------------------------------------------------------------------
-
-test_that("check_rule detects invalid column for prepared_column_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  rule <- list(
-    type = "prepared_column_selection",
-    reactive_sources = list(dataset = "df1"),
-    datatype_for_col = "numeric",
-    limit_to = NULL
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_var = "char1")  # not numeric
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- check_rule(
-    target_id = "select_var",
-    rule = rule,
-    target_type = "select",
-    default_value = NULL,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    apply_updates = FALSE
-  )
-
-  expect_true(changed)
-})
-
-test_that("check_rule does not flag valid column for prepared_column_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  rule <- list(
-    type = "prepared_column_selection",
-    reactive_sources = list(dataset = "df1"),
-    datatype_for_col = "numeric",
-    limit_to = NULL
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_var = "num1")  # valid numeric
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- check_rule(
-    target_id = "select_var",
-    rule = rule,
-    target_type = "select",
-    default_value = NULL,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    apply_updates = FALSE
-  )
-
-  expect_false(changed)
-})
-
-test_that("check_rule respects limit_to for prepared_column_selection", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  rule <- list(
-    type = "prepared_column_selection",
-    reactive_sources = list(dataset = "df1"),
-    datatype_for_col = "numeric",
-    limit_to = c("num1")  # num2 excluded
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_var = "num2")  # valid type but not in limit_to
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- check_rule(
-    target_id = "select_var",
-    rule = rule,
-    target_type = "select",
-    default_value = NULL,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    apply_updates = FALSE
-  )
-
-  expect_true(changed)
-})
-
-# -----------------------------------------------------------------------------
-# evaluate_rules_for (integration-style checks)
-# -----------------------------------------------------------------------------
-
-test_that("evaluate_rules_for detects change when rule invalidates value", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  element <- list(
-    ui_id = "select_level",
-    element_type = "select",
-    rules = list(
-      list(
-        type = "prepared_levels_selection",
-        reactive_sources = list(dataset = "df1"),
-        static_sources = list(column = "char1"),
-        limit_to = NULL
-      )
-    )
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_level = "z")  # invalid
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- evaluate_rules_for(
-    element = element,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    default_value = NULL,
-    apply_updates = FALSE
-  )
-
-  expect_true(changed)
-})
-
-test_that("evaluate_rules_for returns FALSE when all rules keep value valid", {
-  ds <- make_simple_dataset()
-  datasets <- list(df1 = ds)
-
-  element <- list(
-    ui_id = "select_var",
-    element_type = "select",
-    rules = list(
-      list(
-        type = "prepared_column_selection",
-        reactive_sources = list(dataset = "df1"),
-        datatype_for_col = "numeric",
-        limit_to = NULL
-      )
-    )
-  )
-
-  session <- make_fake_session()
-  server_input <- list(select_var = "num1")  # valid
-  reactive_inputs <- make_reactive_inputs(datasets, server_input)
-
-  changed <- evaluate_rules_for(
-    element = element,
-    session = session,
-    reactive_inputs = reactive_inputs,
-    default_value = NULL,
-    apply_updates = FALSE
-  )
-
-  expect_false(changed)
-})
-
-# -----------------------------------------------------------------------------
-# freeze_with_reason / unfreeze (basic smoke tests)
-# -----------------------------------------------------------------------------
-
-test_that("freeze_with_reason and unfreeze run without error", {
-  # These rely on shinyjs; in a real app you’d have shinyjs initialized.
-  # Here we just ensure they call shinyjs::disable/enable with a string id.
-  expect_silent(freeze_with_reason("test_id", "some reason"))
-  expect_silent(unfreeze("test_id"))
-})
+
+# Function mod_plots()
+test_that("mod_plots() returns a DaVinci module definition." |>
+            vdoc[["add_spec"]](specs$module_manager_integration), {
+
+              result <- mod_plots(module_id = "mod", plot_function = ggplot_function, dataset_names = "dm")
+
+              expect_named(result, c("ui", "server", "module_id", "meta"))
+              expect_true(is.function(result$ui))
+              expect_true(is.function(result$server))
+              expect_identical(result$module_id, "mod")
+              expect_identical(result$meta$dataset_info$all, "dm")
+            })
+
+
+# Function plots_ui()
+test_that("plots_ui() creates a placeholder for each plot function argument and the plot outputs." |>
+            vdoc[["add_spec"]](specs$ui_arguments), {
+
+              ui_html <- as.character(plots_ui(module_id = "mod", app_creator_elements = names(formals(ggplot_function))))
+
+              expect_match(ui_html, 'id="mod-div_y_var"', fixed = TRUE)
+              expect_match(ui_html, 'id="mod-div_sex_levels"', fixed = TRUE)
+              expect_match(ui_html, 'id="mod-girafe_plot"', fixed = TRUE)
+              expect_match(ui_html, 'id="mod-plotly_plot"', fixed = TRUE)
+              expect_match(ui_html, 'id="mod-drilldown_viewer"', fixed = TRUE)
+
+              expect_error(plots_ui(module_id = "", app_creator_elements = NULL))
+            })
+
+
+# Function plots_server()
+test_that("plots_server() renders the App Creator UI elements derived from the plot function." |>
+            vdoc[["add_spec"]](specs$ui_arguments), {
+
+              shiny::testServer(plots_server, args = server_args(), {
+                session$flushReact()
+
+                expect_match(output[["div_y_var"]]$html, 'id="mod-y_var"', fixed = TRUE)
+                expect_match(output[["div_sex_levels"]]$html, 'id="mod-sex_levels"', fixed = TRUE)
+                expect_match(output[["div_add_points"]]$html, 'id="mod-add_points"', fixed = TRUE)
+              })
+            })
+
+
+test_that("plots_server() creates the ggplot2 plot with the selected datasets and UI values." |>
+            vdoc[["add_spec"]](c(specs$plot_rendering, specs$data_handling)), {
+
+              shiny::testServer(plots_server, args = server_args(), {
+                set_initial_inputs(session)
+
+                result <- plt_by_app_creator()
+                expect_identical(result$class, "ggplot")
+                expect_identical(nrow(result$plot$data), nrow(test_datasets$dm))
+                expect_true(inherits(output[["girafe_plot"]], "json"))
+              })
+            })
+
+
+test_that("plots_server() updates the plot when the App User changes a UI element." |>
+            vdoc[["add_spec"]](specs$argument_updates), {
+
+              shiny::testServer(plots_server, args = server_args(), {
+                set_initial_inputs(session)
+                expect_length(plt_by_app_creator()$plot$layers, 1)
+
+                session$setInputs(sex_levels = "F", add_points = TRUE)
+
+                result <- plt_by_app_creator()$plot
+                expect_identical(as.character(result$data$SEX), c("F", "F"))
+                expect_length(result$layers, 2)
+              })
+            })
+
+
+test_that("plots_server() renders plots created with plotly." |>
+            vdoc[["add_spec"]](specs$plot_rendering), {
+
+              shiny::testServer(plots_server, args = server_args(plot_function = plotly_function), {
+                set_initial_inputs(session)
+
+                expect_identical(plt_by_app_creator()$class, "plotly")
+                expect_true(inherits(output[["plotly_plot"]], "json"))
+              })
+            })
+
+
+test_that("plots_server() shows the message returned by the plot function instead of a plot." |>
+            vdoc[["add_spec"]](specs$module_structure), {
+
+              message_function <- function(dm = NULL, y_var = "AGE") "No data available for this selection"
+
+              shiny::testServer(plots_server, args = server_args(plot_function = message_function), {
+                set_initial_inputs(session)
+
+                expect_error(plt_by_app_creator(), "No data available for this selection")
+              })
+            })
+
+
+test_that("plots_server() shows a message when a dataset has no rows." |>
+            vdoc[["add_spec"]](specs$module_structure), {
+
+              empty_list <- list(dm = test_datasets$dm[0, ])
+
+              shiny::testServer(plots_server, args = server_args(dataset_list = shiny::reactive(empty_list)), {
+                session$flushReact()
+
+                expect_error(v_dataset_list(), "No data available for the following datasets: dm")
+              })
+            })
+
+
+test_that("plots_server() calls on_sbj_click and returns the subject id selected in the drill-down table." |>
+            vdoc[["add_spec"]](specs$module_manager_integration), {
+
+              clicks <- 0
+              on_sbj_click <- function() clicks <<- clicks + 1
+
+              shiny::testServer(plots_server, args = server_args(on_sbj_click = on_sbj_click), {
+                set_initial_inputs(session)
+
+                session$setInputs(selected_subject_id = "S2")
+
+                expect_identical(session$returned$subj_id(), "S2")
+                expect_identical(clicks, 1)
+              })
+            })

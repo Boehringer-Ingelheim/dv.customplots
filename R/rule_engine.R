@@ -57,9 +57,6 @@ evaluate_rules_for <- function(element, session, reactive_inputs, default_value,
 
   prep_col_sel <- all_rules[unlist(lapply(all_rules, function(r) r$type == "prepared_column_selection"))]
   prep_lvl_sel <- all_rules[unlist(lapply(all_rules, function(r) r$type == "prepared_levels_selection"))]
-  # deprecated:
-  #set_if_rule <- all_rules[unlist(lapply(all_rules, function(r) r$type == "set_if"))]
-  #freeze_if_rule <- all_rules[unlist(lapply(all_rules, function(r) r$type == "freeze_if"))]
 
   apply_order <- c(prep_col_sel, prep_lvl_sel) #, set_if_rule, freeze_if_rule
 
@@ -126,9 +123,7 @@ freeze_with_reason <- function(id, reason) {
   shinyjs::disable(id)
   # not working because of the other tooltips "Calculation settings" and "cosmetic settings" i think.
   # shinyjs::runjs(sprintf(
-  #    "$('#%s').attr('title', %s);",
   #    id,
-  #    jsonlite::toJSON(reason)
   # ))
 }
 
@@ -146,7 +141,6 @@ unfreeze <- function(id) {
 
   # Tooltip / Erklärung entfernen
   # shinyjs::runjs(sprintf(
-  #    "$('#%s').removeAttr('title');",
   #    id
   # ))
 }
@@ -170,7 +164,6 @@ unfreeze <- function(id) {
 check_rule <- function(target_id, rule, target_type, default_value, session, reactive_inputs, apply_updates) {
   dataset_list <- reactive_inputs$datasets
   server_input <- reactive_inputs$server_input
-  #id <- rule$rule_id # DEPRECATED
   rule_type <- rule$type
   value_changed <- FALSE # has the value of the target changed?
 
@@ -227,7 +220,6 @@ check_rule <- function(target_id, rule, target_type, default_value, session, rea
     df_name <- rule$reactive_sources$dataset
     datatype <- rule$datatype_for_col
     dataset <- dataset_list[[df_name]]
-    #print(datatype)
     choices <- names(dataset)[vapply(dataset, function(col) inherits(col, datatype), logical(1))]
 
     if (!is.null(rule$limit_to)) choices <- intersect(choices, rule$limit_to) # filter to the limits if supplied by the App Creator in the UI Rule
