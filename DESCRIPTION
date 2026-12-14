@@ -12,12 +12,16 @@ Authors@R:
              role = c("aut", "cre"),
              email =  "methodios.typou.ext@boehringer-ingelheim.com")
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
+Description: DaVinci's dv.customplots package provides a generic module for integrating custom
+    'ggplot2' and 'plotly' visualisations into DaVinci applications. App Creators supply their own
+    plotting function, from whose arguments the module generates input controls, with choices derived
+    from the data and kept valid under global filtering. App Users can adjust cosmetic, faceting and
+    axis settings, and 'ggplot2' plots are made interactive with tooltips and a drill-down listing
+    that links to subject-level details.
 License: Apache License (>= 2)
 Encoding: UTF-8
 LazyData: true
-URL: https://github.com/Boehringer-Ingelheim/dv.customplots, URL: https://boehringer-ingelheim.github.io/dv.customplots/
+URL: https://github.com/Boehringer-Ingelheim/dv.customplots, https://boehringer-ingelheim.github.io/dv.customplots
 Roxygen: list(markdown = TRUE)
 Suggests:
    pharmaverseadam,
@@ -27,7 +31,6 @@ Suggests:
    dv.manager (>= 3.1.0),
    knitr,
    rmarkdown,
-   DT,
    devtools
 Config/testthat/edition: 3
 Config/testthat/parallel: false
@@ -38,15 +41,13 @@ Imports:
    shiny,
    shinyjs,
    checkmate,
-   dv.papo,
-   safetyData,
    plotly,
    rlang,
    scales,
    systemfonts,
    shinyWidgets,
-   tidyr,
-   tidyselect
+   tidyselect,
+   DT
 Depends: R (>= 4.1.0)
 VignetteBuilder: knitr
 Remotes: Boehringer-Ingelheim/dv.manager

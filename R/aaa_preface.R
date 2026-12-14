@@ -36,10 +36,10 @@
 #' The use of checkmate is unnecessary, but it's a Good Library(TM) and your module should rely on it anyways
 #' @keywords internal
 pack_of_constants <- function(...) {
-   result <- list(...)
-   checkmate::assert_list(result, any.missing = FALSE, names = "unique")
-   class(result) <- c("pack_of_constants", class(result))
-   result
+  result <- list(...)
+  checkmate::assert_list(result, any.missing = FALSE, names = "unique")
+  class(result) <- c("pack_of_constants", class(result))
+  result
 }
 
 #' Extract constant from pack
@@ -52,8 +52,8 @@ pack_of_constants <- function(...) {
 #' @exportS3Method NULL
 #' @keywords internal
 `$.pack_of_constants` <- function(pack, name) {
-   checkmate::assert_true(name %in% names(pack), .var.name = paste0(deparse(substitute(pack)), "$", name))
-   NextMethod()
+  checkmate::assert_true(name %in% names(pack), .var.name = paste0(deparse(substitute(pack)), "$", name))
+  NextMethod()
 }
 
 #' @keywords internal
@@ -62,7 +62,7 @@ pack_of_constants <- function(...) {
 #' @exportS3Method NULL
 #' @keywords internal
 `[.pack_of_constants` <- function(pack, name) {
-   stop("Invalid pack_of_constants method")
+  stop("Invalid pack_of_constants method")
 }
 
 poc <- pack_of_constants
