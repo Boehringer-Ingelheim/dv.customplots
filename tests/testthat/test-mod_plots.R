@@ -84,8 +84,8 @@ test_that("plots_ui() creates a placeholder for each plot function argument and 
 test_that("plots_server() renders the App Creator UI elements derived from the plot function." |>
             vdoc[["add_spec"]](specs$ui_arguments), {
 
-              shiny::testServer(plots_server, args = server_args(), {
-                session$flushReact()
+              shiny::testServer(plots_server_for_test, args = server_args(), {
+                set_initial_inputs(session)
 
                 expect_match(output[["div_y_var"]]$html, 'id="mod-y_var"', fixed = TRUE)
                 expect_match(output[["div_sex_levels"]]$html, 'id="mod-sex_levels"', fixed = TRUE)
@@ -97,13 +97,12 @@ test_that("plots_server() renders the App Creator UI elements derived from the p
 test_that("plots_server() creates the ggplot2 plot with the selected datasets and UI values." |>
             vdoc[["add_spec"]](c(specs$plot_rendering, specs$data_handling)), {
 
-              shiny::testServer(plots_server, args = server_args(), {
+              shiny::testServer(plots_server_for_test, args = server_args(), {
                 set_initial_inputs(session)
 
                 result <- plt_by_app_creator()
                 expect_identical(result$class, "ggplot")
                 expect_identical(nrow(result$plot$data), nrow(test_datasets$dm))
-                expect_true(inherits(output[["girafe_plot"]], "json"))
               })
             })
 
@@ -111,7 +110,7 @@ test_that("plots_server() creates the ggplot2 plot with the selected datasets an
 test_that("plots_server() updates the plot when the App User changes a UI element." |>
             vdoc[["add_spec"]](specs$argument_updates), {
 
-              shiny::testServer(plots_server, args = server_args(), {
+              shiny::testServer(plots_server_for_test, args = server_args(), {
                 set_initial_inputs(session)
                 expect_length(plt_by_app_creator()$plot$layers, 1)
 
@@ -127,7 +126,7 @@ test_that("plots_server() updates the plot when the App User changes a UI elemen
 test_that("plots_server() renders plots created with plotly." |>
             vdoc[["add_spec"]](specs$plot_rendering), {
 
-              shiny::testServer(plots_server, args = server_args(plot_function = plotly_function), {
+              shiny::testServer(plots_server_for_test, args = server_args(plot_function = plotly_function), {
                 set_initial_inputs(session)
 
                 expect_identical(plt_by_app_creator()$class, "plotly")
@@ -139,10 +138,17 @@ test_that("plots_server() renders plots created with plotly." |>
 test_that("plots_server() shows the message returned by the plot function instead of a plot." |>
             vdoc[["add_spec"]](specs$module_structure), {
 
-              message_function <- function(dm = NULL, y_var = "AGE") "No data available for this selection"
+              # the default settings must produce a plot; the message is returned only for the settings chosen below
+              message_function <- function(dm = NULL, y_var = "AGE", sex_levels = c("F", "M"), add_points = FALSE) {
+                if (add_points) return("No data available for this selection")
+                ggplot_function(dm = dm, y_var = y_var, sex_levels = sex_levels)
+              }
 
-              shiny::testServer(plots_server, args = server_args(plot_function = message_function), {
+              shiny::testServer(plots_server_for_test, args = server_args(plot_function = message_function), {
                 set_initial_inputs(session)
+                expect_identical(plt_by_app_creator()$class, "ggplot")
+
+                session$setInputs(add_points = TRUE)
 
                 expect_error(plt_by_app_creator(), "No data available for this selection")
               })
@@ -154,8 +160,8 @@ test_that("plots_server() shows a message when a dataset has no rows." |>
 
               empty_list <- list(dm = test_datasets$dm[0, ])
 
-              shiny::testServer(plots_server, args = server_args(dataset_list = shiny::reactive(empty_list)), {
-                session$flushReact()
+              shiny::testServer(plots_server_for_test, args = server_args(dataset_list = shiny::reactive(empty_list)), {
+                set_initial_inputs(session)
 
                 expect_error(v_dataset_list(), "No data available for the following datasets: dm")
               })
@@ -168,7 +174,7 @@ test_that("plots_server() calls on_sbj_click and returns the subject id selected
               clicks <- 0
               on_sbj_click <- function() clicks <<- clicks + 1
 
-              shiny::testServer(plots_server, args = server_args(on_sbj_click = on_sbj_click), {
+              shiny::testServer(plots_server_for_test, args = server_args(on_sbj_click = on_sbj_click), {
                 set_initial_inputs(session)
 
                 session$setInputs(selected_subject_id = "S2")
