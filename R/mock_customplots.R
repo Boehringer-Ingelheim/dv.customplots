@@ -1,16 +1,24 @@
+#' Mock app for the customplots module showing a line plot of vital signs.
+#'
+#' Launches an example app that shows a customplots module with the mean values of selected vital signs per
+#' visit, integrated in the module manager surface. The displayed data is from the \pkg{pharmaversesdtm} package.
+#'
+#' @keywords mock
+#'
+#' @export
 mock_cqm_lineplot <- function() {
 
   # loading dummy data and preparation
   dm <- pharmaversesdtm::dm
   vs <- pharmaversesdtm::vs
 
-  dm_2 <- dm #|> dplyr::mutate()
+  dm_2 <- dm
   vs_2 <- vs
 
   data_list <- list("dummy" = list("vs" = vs, "dm" = dm),
                     "dummy_2" = list("vs" = vs_2, "dm" = dm_2))
 
-    included_vital_signs <- c(
+  included_vital_signs <- c(
     "Diastolic Blood Pressure",
     "Pulse Rate",
     "Systolic Blood Pressure"
@@ -22,8 +30,8 @@ mock_cqm_lineplot <- function() {
                                 "Diastolic Blood Pressure",
                                 "Pulse Rate",
                                 "Systolic Blood Pressure"
-                                )
-                              )  {
+                              )
+  )  {
 
     # Plot specific data preparation
     vs_filtered <- vs |> dplyr::filter(.data$VSTEST %in% vital_signs)
@@ -39,7 +47,7 @@ mock_cqm_lineplot <- function() {
                               x = .data$VISITNUM,
                               y = .data$mean_vsstresn,
                               color = .data$VSTEST)
-                            ) +
+    ) +
       ggplot2::geom_line() +
       ggplot2::geom_point() +
       ggplot2::theme_minimal()
@@ -64,6 +72,15 @@ mock_cqm_lineplot <- function() {
 
 
 
+#' Mock app for the customplots module showing a pie chart of adverse events.
+#'
+#' Launches an example app that shows a customplots module with the number of patients with serious or
+#' unresolved adverse events per system organ class, integrated in the module manager surface. The displayed data
+#' is from the \pkg{pharmaversesdtm} package.
+#'
+#' @keywords mock
+#'
+#' @export
 mock_cqm_piechart <- function() {
 
   # loading dummy data and preparation
@@ -113,9 +130,14 @@ mock_cqm_piechart <- function() {
 
 
 
-
-
-
+#' Mock app for the customplots module showing a line plot of systolic blood pressure.
+#'
+#' Launches an example app that shows a customplots module with the mean systolic blood pressure per visit and
+#' group, integrated in the module manager surface. The displayed data is from the \pkg{pharmaversesdtm} package.
+#'
+#' @keywords mock
+#'
+#' @export
 mock_lineplot_app <- function() {
 
   # loading dummy data and preparation
@@ -167,6 +189,16 @@ mock_lineplot_app <- function() {
 }
 
 
+
+#' Mock app for the customplots module showing a pie chart of adverse events leading to discontinuation.
+#'
+#' Launches an example app that shows a customplots module with the adverse events that led to discontinuation,
+#' integrated in the module manager surface. The displayed data is from the \pkg{pharmaversesdtm} and
+#' \pkg{pharmaverseadam} packages.
+#'
+#' @keywords mock
+#'
+#' @export
 mock_pie_chart_app <- function() {
 
   # # loading dummy data and preparation
@@ -188,18 +220,18 @@ mock_pie_chart_app <- function() {
                                type = "with geom_col") {
 
     ae_flagged <- adae |> dplyr::mutate(disc = ifelse(.data$AEACN == "DRUG WITHDRAWN", TRUE, FALSE))
-    #a print(group_col %in% names(ae_flagged))# A) AEs, that led to discontinuation
+    # A) AEs, that led to discontinuation
     disc_tbl <- ae_flagged |>
       dplyr::filter(.data$disc) |>
       dplyr::count(.data[[group_col]], name = "n") |>
       dplyr::rename_with(~"reason", dplyr::all_of(group_col))
 
-    # B) Eine Sammelzeile für alle ohne Discontinuation
+    # B) One summary row for all AEs not leading to discontinuation
     nodisc_tbl <- ae_flagged |>
       dplyr::filter(!isTRUE(.data$disc)) |>
       dplyr::summarise(reason = "Not leading to discontinuation", n = dplyr::n())
 
-    # C) Zusammenführen + Prozent
+    # C) Combine both tables and calculate percentages
     result <- dplyr::bind_rows(disc_tbl, nodisc_tbl) |>
       dplyr::mutate(pct = .data$n / sum(.data$n))
 
@@ -221,7 +253,7 @@ mock_pie_chart_app <- function() {
   plots <- mod_plots(module_id = "pie_chart",
                      plot_function = create_pie_chart,
                      ui_args = list(group_col = list(label = "Choose grouping column:", limit_to = c("AEDECOD", "AEHLGT", "AEHLT", "AESOC", "AELLT")),
-                                    filter_var = list(label = "Which adverse events should be included=  ", limit_to = c("NOT RECOVERED/NOT RESOLVED", "FATAL")),
+                                    filter_var = list(label = "Which adverse events should be included:  ", limit_to = c("NOT RECOVERED/NOT RESOLVED", "FATAL")),
                                     type = list("Choose type: ", choices = c("with geom_col", "with geom_bar"))),
                      dataset_names = c("dm", "adae")
   )
@@ -235,6 +267,17 @@ mock_pie_chart_app <- function() {
   )
 }
 
+
+
+#' Mock app for the customplots module showing a plotly bar chart.
+#'
+#' Launches an example app that shows a customplots module with the mean age per group, created with
+#' \pkg{plotly}, integrated in the module manager surface. The displayed data is from the \pkg{pharmaversesdtm}
+#' package.
+#'
+#' @keywords mock
+#'
+#' @export
 mock_plotly_plot <- function() {
 
   # loading dummy data and preparation
