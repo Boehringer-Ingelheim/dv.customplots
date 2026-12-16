@@ -201,7 +201,7 @@ mock_lineplot_app <- function() {
 #' @export
 mock_pie_chart_app <- function() {
 
-  # # loading dummy data and preparation
+  # loading dummy data and preparation
   dm <- pharmaversesdtm::dm
   adae <- pharmaverseadam::adae |> dplyr::filter(.data$EOSSTT == "DISCONTINUED")
 
@@ -316,8 +316,6 @@ mock_plotly_plot <- function() {
 
   # Module call
   plots <- mod_plots(module_id = "plotly_barchart",
-                     # Apparently there are no Visits for any other choices. But also use that as a limitation,
-                     # that the App Creator has to check such things themselves if filtered. And such specific data preparation, etc.
                      plot_function = create_bar_chart,
                      ui_args = list(),
                      dataset_names = c("dm"))

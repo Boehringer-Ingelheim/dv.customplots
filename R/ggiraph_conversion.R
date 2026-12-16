@@ -370,19 +370,6 @@ get_used_col_for_aes <- function(expr) {
 
 
 
-# not used.
-apply_stat_for_bar_layer <- function(plot_or_layer_data, factor_cols, usubjid) {
-  df <- plot_or_layer_data
-  test <- df |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(factor_cols))) |>
-    dplyr::summarise(count = dplyr::n(),
-                     ids = list(.data[[usubjid]]),
-                     .groups = "drop")
-
-}
-
-
-
 #' Function to create the tooltip column ("tt") and the data_id column ("dataid")
 #'
 #' @param dataset [data.frame] Layer or plot level dataset.

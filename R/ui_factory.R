@@ -54,7 +54,7 @@ get_app_creator_ui <- function(plot_function, ui_args, datasets) {
 
   # Create an initial UI configuration for every plot function parameter. Logical values become checkboxes and character values become select inputs.
   # if the default value is a vector with > 1 character elements, the select input uses multiple = TRUE
-  after_formals <- setNames(lapply(names(params), function(param_name) {
+  after_formals <- stats::setNames(lapply(names(params), function(param_name) {
     data_type <- typeof(params[[param_name]])
     element_type <- NULL
     body <- NULL
@@ -633,7 +633,7 @@ get_columns_with_labels <- function(dataset, columns) {
 
   labels <- vapply(columns, function(v) {
     lbl <- attr(dataset[[v]], "label")
-    if (is.null(lbl) || is.na(lbl) || identical(lbl, "")) v else as.character(paste0(v, "  [", lbl, "]"))
+    if (is.null(lbl) || is.na(lbl) || identical(lbl, "")) v else as.character(paste0(v, " [", lbl, "]"))
   }, FUN.VALUE = character(1))
 
   names(columns) <- labels

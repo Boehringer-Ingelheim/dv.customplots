@@ -318,7 +318,7 @@ test_that("get_columns_with_labels() names the columns with their labels where a
 
             result <- get_columns_with_labels(dataset = dataset, columns = c("AGE", "SEX"))
 
-            expect_identical(result, c(`AGE  [Age in years]` = "AGE", SEX = "SEX"))
+            expect_identical(result, c(`AGE [Age in years]` = "AGE", SEX = "SEX"))
           })
 
 

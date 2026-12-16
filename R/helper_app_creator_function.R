@@ -29,7 +29,7 @@ prepare_args <- function(fun, args_datasets, reactive_input = NULL, static_input
       values <- lapply(ids, function(id) static_input[[id]]$default_value)
     }
 
-    input_args <- setNames(values, ids)
+    input_args <- stats::setNames(values, ids)
     args_list <- c(args_list, input_args)
   }
 

@@ -24,30 +24,30 @@ LazyData: true
 URL: https://github.com/Boehringer-Ingelheim/dv.customplots, https://boehringer-ingelheim.github.io/dv.customplots
 Roxygen: list(markdown = TRUE)
 Suggests:
-   pharmaverseadam,
-   pharmaversesdtm,
-   shinytest2,
-   testthat (>= 3.0.0),
-   dv.manager (>= 3.1.0),
-   knitr,
-   rmarkdown,
-   devtools
+    pharmaverseadam,
+    pharmaversesdtm,
+    shinytest2,
+    testthat (>= 3.0.0),
+    dv.manager (>= 3.1.0),
+    knitr,
+    rmarkdown,
+    devtools
 Config/testthat/edition: 3
 Config/testthat/parallel: false
 Imports: 
-   ggplot2,
-   dplyr,
-   ggiraph,
-   shiny,
-   shinyjs,
-   checkmate,
-   plotly,
-   rlang,
-   scales,
-   systemfonts,
-   shinyWidgets,
-   tidyselect,
-   DT
+    ggplot2,
+    dplyr,
+    ggiraph,
+    shiny,
+    shinyjs,
+    checkmate,
+    plotly,
+    rlang,
+    scales,
+    systemfonts,
+    shinyWidgets,
+    tidyselect,
+    DT
 Depends: R (>= 4.1.0)
 VignetteBuilder: knitr
 Remotes: Boehringer-Ingelheim/dv.manager
