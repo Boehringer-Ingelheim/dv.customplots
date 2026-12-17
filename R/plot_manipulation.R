@@ -207,7 +207,7 @@ inspect_geom_point_layer <- function(geom_layer, plot_obj) {
 
 #' Function for inspecting a geom_text layer to determine which cosmetic settings should be available for that layer.
 #'
-#' @param geom_layer [Layer] ggüöpt2 layer object
+#' @param geom_layer [Layer] ggplot2 layer object
 #' @param plot_obj [ggplot] A ggplot2 plot object to consider plot-level mappings.
 #'
 #' @returns a named list where the list names correspond to different aesthetics.
