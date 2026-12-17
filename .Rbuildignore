@@ -9,3 +9,4 @@
 ^.*\.Rproj$
 .github
 .git-blame-ignore-revs
+^\.lycheeignore$
