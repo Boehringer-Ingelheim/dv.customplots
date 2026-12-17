@@ -1,0 +1,3 @@
+# Links that the URL check of the Pkgdown job (lychee) should skip.
+# pkgdown links DaVinci packages that are not on CRAN to rdrr.io, where their pages do not exist.
+https://rdrr\.io/pkg/dv\.[a-z]+/.*

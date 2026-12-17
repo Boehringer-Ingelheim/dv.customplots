@@ -1,0 +1,54 @@
+Package: dv.customplots
+Type: Package
+Title: A generic DaVinci module for integrating diverse CQM visualization use cases
+Version: 0.0.0-9000
+Authors@R: 
+    c(person("Boehringer-Ingelheim Pharma GmbH & Co.KG", role = c("cph", "fnd")),
+      person(given = "Tom",
+             family = "Fiederer",
+             role = c("aut")),
+      person(given = "Methodios",
+             family = "Typou",
+             role = c("aut", "cre"),
+             email =  "methodios.typou.ext@boehringer-ingelheim.com")
+  )
+Description: DaVinci's dv.customplots package provides a generic module for integrating custom
+    'ggplot2' and 'plotly' visualisations into DaVinci applications. App Creators supply their own
+    plotting function, from whose arguments the module generates input controls, with choices derived
+    from the data and kept valid under global filtering. App Users can adjust cosmetic, faceting and
+    axis settings, and 'ggplot2' plots are made interactive with tooltips and a drill-down listing
+    that links to subject-level details.
+License: Apache License (>= 2)
+Encoding: UTF-8
+LazyData: true
+URL: https://github.com/Boehringer-Ingelheim/dv.customplots, https://boehringer-ingelheim.github.io/dv.customplots
+Roxygen: list(markdown = TRUE)
+Suggests:
+    pharmaverseadam,
+    pharmaversesdtm,
+    shinytest2,
+    testthat (>= 3.0.0),
+    dv.manager (>= 3.1.0),
+    knitr,
+    rmarkdown,
+    devtools
+Config/testthat/edition: 3
+Config/testthat/parallel: false
+Imports: 
+    ggplot2,
+    dplyr,
+    ggiraph,
+    shiny,
+    shinyjs,
+    checkmate,
+    plotly,
+    rlang,
+    scales,
+    systemfonts,
+    shinyWidgets,
+    tidyselect,
+    DT
+Depends: R (>= 4.1.0)
+VignetteBuilder: knitr
+Remotes: Boehringer-Ingelheim/dv.manager
+Config/roxygen2/version: 8.0.0
